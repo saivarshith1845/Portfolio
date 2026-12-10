@@ -164,7 +164,7 @@ export const Hero: React.FC<HeroProps> = ({
       id="home"
       ref={sectionRef}
       onMouseMove={handleMouseMove}
-      className="relative w-full min-h-screen bg-[#080808] text-[#F5F5F5] overflow-hidden flex flex-col justify-between pt-22 pb-8 px-5 sm:px-10 lg:px-12 bg-architectural-grid"
+      className="relative w-full min-h-screen bg-transparent text-[#F5F5F5] overflow-hidden flex flex-col justify-between pt-22 pb-8 px-5 sm:px-10 lg:px-12"
     >
       {/* Top Architectural Index Bar */}
       <div className="relative z-20 w-full max-w-7xl mx-auto flex items-center justify-between pt-2 pb-4 border-b border-[#262626]">
@@ -252,14 +252,14 @@ export const Hero: React.FC<HeroProps> = ({
         </div>
       </div>
 
-      {/* Bottom Telemetry Strip */}
+      {/* Bottom Strip */}
       <div
         ref={bottomBarRef}
         className="relative z-20 w-full max-w-7xl mx-auto flex items-center justify-between pt-4 border-t border-[#262626] font-mono text-[10px] sm:text-[11px] tracking-[0.24em] text-[#999999] uppercase"
       >
         <div className="flex items-center gap-2.5">
           <span className="w-1.5 h-1.5 bg-[#CCFF00]" />
-          <span className="text-[#F5F5F5]">SYSTEM ONLINE</span>
+          <span className="text-[#F5F5F5]">PORTFOLIO // 2026</span>
         </div>
 
         <button

@@ -84,7 +84,7 @@ export const ContactSection: React.FC = () => {
     <footer
       id="contact"
       ref={sectionRef}
-      className="relative w-full min-h-screen bg-[#111111] text-[#F5F5F5] py-20 sm:py-28 px-5 sm:px-10 lg:px-12 overflow-hidden flex flex-col justify-between border-t border-[#262626]"
+      className="relative w-full min-h-screen bg-[#111111]/60 text-[#F5F5F5] py-20 sm:py-28 px-5 sm:px-10 lg:px-12 overflow-hidden flex flex-col justify-between border-t border-[#262626]"
     >
       {/* Subtle Oversized Background Typography */}
       <div

@@ -6,6 +6,7 @@ import { Header, NavSection } from './components/Header';
 import { ProfileModal } from './components/ProfileModal';
 import { ProjectModal } from './components/ProjectModal';
 import { CinematicIntro } from './components/CinematicIntro';
+import { AmbientCanvas } from './components/AmbientCanvas';
 import { Hero } from './components/Hero';
 import { IdentitySection } from './components/IdentitySection';
 import { SkillsSection } from './components/SkillsSection';
@@ -79,8 +80,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#080808] text-[#F5F5F5] font-sans relative overflow-x-hidden selection:bg-[#CCFF00] selection:text-[#080808]">
-      {/* Subtle static film-grain texture */}
-      <div className="fixed inset-0 grain-overlay pointer-events-none z-0 opacity-60" aria-hidden="true" />
+      {/* Continuous Ambient Motion Background */}
+      <AmbientCanvas />
+
+      {/* Subtle architectural drafting grid & micro-grain */}
+      <div className="fixed inset-0 bg-architectural-grid pointer-events-none z-0 opacity-70" aria-hidden="true" />
+      <div className="fixed inset-0 grain-overlay pointer-events-none z-0 opacity-50" aria-hidden="true" />
 
       {/* Persistent Editorial Navigation */}
       <Header

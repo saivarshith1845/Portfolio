@@ -91,11 +91,6 @@
   color: transparent;
 }
 
-.text-stroke-lime {
-  -webkit-text-stroke: 1px rgba(204, 255, 0, 0.14);
-  color: transparent;
-}
-
 /* Smooth modal/drawer entrance */
 @keyframes panelIn {
   from {
@@ -110,30 +105,6 @@
 
 .animate-panel-in {
   animation: panelIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* Subtle vertical scroll line indicator */
-@keyframes scrollLineMove {
-  0% {
-    transform: scaleY(0);
-    transform-origin: top;
-  }
-  50% {
-    transform: scaleY(1);
-    transform-origin: top;
-  }
-  50.1% {
-    transform: scaleY(1);
-    transform-origin: bottom;
-  }
-  100% {
-    transform: scaleY(0);
-    transform-origin: bottom;
-  }
-}
-
-.animate-scroll-line {
-  animation: scrollLineMove 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

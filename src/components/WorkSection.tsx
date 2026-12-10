@@ -129,7 +129,7 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onSelectProject }) => 
     <section
       id="projects"
       ref={sectionRef}
-      className="relative w-full min-h-screen bg-[#111111] text-[#F5F5F5] py-24 sm:py-32 px-5 sm:px-10 lg:px-12 overflow-hidden border-t border-[#262626]"
+      className="relative w-full min-h-screen bg-[#111111]/60 text-[#F5F5F5] py-24 sm:py-32 px-5 sm:px-10 lg:px-12 overflow-hidden border-t border-[#262626]"
     >
       {/* Subtle Oversized Editorial Watermark */}
       <div

@@ -63,7 +63,7 @@ export const JourneySection: React.FC = () => {
     <section
       id="journey"
       ref={sectionRef}
-      className="relative w-full min-h-screen bg-[#080808] text-[#F5F5F5] py-24 sm:py-32 px-5 sm:px-10 lg:px-12 overflow-hidden border-t border-[#262626] bg-architectural-grid"
+      className="relative w-full min-h-screen bg-transparent text-[#F5F5F5] py-24 sm:py-32 px-5 sm:px-10 lg:px-12 overflow-hidden border-t border-[#262626]"
     >
       {/* Faint Oversized Background Typography */}
       <div

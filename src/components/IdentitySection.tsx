@@ -54,7 +54,7 @@ export const IdentitySection: React.FC = () => {
     <section
       id="about"
       ref={sectionRef}
-      className="relative w-full min-h-screen bg-[#111111] text-[#F5F5F5] py-24 sm:py-32 px-5 sm:px-10 lg:px-12 overflow-hidden flex flex-col justify-center border-t border-[#262626]"
+      className="relative w-full min-h-screen bg-[#111111]/60 text-[#F5F5F5] py-24 sm:py-32 px-5 sm:px-10 lg:px-12 overflow-hidden flex flex-col justify-center border-t border-[#262626]"
     >
       <div className="relative z-10 w-full max-w-7xl mx-auto">
         {/* Top Section Marker */}
@@ -71,7 +71,7 @@ export const IdentitySection: React.FC = () => {
         </div>
 
         {/* Asymmetrical Magazine Spread */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           {/* LEFT: Editorial Portrait (5 Columns) */}
           <div ref={leftColRef} className="lg:col-span-5 flex justify-center lg:justify-start">
             <div className="relative w-full max-w-[360px] sm:max-w-[420px] lg:max-w-none">
@@ -135,7 +135,7 @@ export const IdentitySection: React.FC = () => {
             </div>
 
             {/* EDUCATION */}
-            <div ref={educationRef} className="space-y-6 pt-8 border-t border-[#262626]">
+            <div ref={educationRef} className="space-y-5 pt-8 border-t border-[#262626]">
               <div className="flex items-center gap-3">
                 <span className="w-1.5 h-1.5 bg-[#CCFF00]" />
                 <h2 className="font-mono text-xs tracking-[0.28em] text-[#999999] uppercase">
@@ -143,9 +143,8 @@ export const IdentitySection: React.FC = () => {
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 max-w-2xl">
-                {/* MLRIT */}
-                <div className="group bg-[#080808] border border-[#262626] hover:border-[#CCFF00] p-5 sm:p-6 transition-colors duration-200">
+              <div className="max-w-2xl">
+                <div className="group bg-[#080808]/90 border border-[#262626] hover:border-[#CCFF00] p-5 sm:p-6 transition-colors duration-200">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <span className="font-mono text-[10px] tracking-[0.2em] text-[#CCFF00] uppercase">
                       ONGOING // 2ND YEAR
@@ -160,22 +159,6 @@ export const IdentitySection: React.FC = () => {
                   <p className="font-sans text-xs sm:text-sm text-[#999999] mt-1">
                     B.Tech — Computer Science &amp; Engineering (Specialization: Data Science)
                   </p>
-                </div>
-
-                {/* Sri Chaitanya */}
-                <div className="group bg-[#080808] border border-[#262626] hover:border-[#F5F5F5]/40 p-5 sm:p-6 transition-colors duration-200">
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <span className="font-mono text-[10px] tracking-[0.2em] text-[#999999] uppercase">
-                      COMPLETED
-                    </span>
-                    <span className="font-mono text-[10px] tracking-[0.18em] text-[#999999] uppercase">
-                      FOUNDATION
-                    </span>
-                  </div>
-                  <h4 className="font-syne text-lg sm:text-xl font-bold text-[#F5F5F5]">
-                    Sri Chaitanya
-                  </h4>
-                  <p className="font-sans text-xs sm:text-sm text-[#999999] mt-1">Schooling</p>
                 </div>
               </div>
             </div>
