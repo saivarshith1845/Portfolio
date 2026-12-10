@@ -1,61 +1,56 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ProjectsBackground } from './ProjectsBackground';
+import { ArrowUpRight } from 'lucide-react';
+import { PROJECTS } from '../data/portfolioData';
+import { Project } from '../types';
 
-export const WorkSection: React.FC = () => {
+interface WorkSectionProps {
+  onSelectProject?: (project: Project) => void;
+}
+
+export const WorkSection: React.FC<WorkSectionProps> = ({ onSelectProject }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const bgTextRef = useRef<HTMLDivElement>(null);
 
-  // Heading word refs
   const wordIdeasRef = useRef<HTMLHeadingElement>(null);
   const wordTakeRef = useRef<HTMLHeadingElement>(null);
   const wordFormRef = useRef<HTMLHeadingElement>(null);
 
-  // Project 01 — StudyFlow refs
-  const studyflowCanvasRef = useRef<HTMLDivElement>(null);
-  const studyflowNumRef = useRef<HTMLDivElement>(null);
-  const studyflowTitleRef = useRef<HTMLHeadingElement>(null);
-  const studyflowDescRef = useRef<HTMLDivElement>(null);
-  const studyflowMetaRef = useRef<HTMLDivElement>(null);
+  const studyflowRef = useRef<HTMLDivElement>(null);
+  const timepilotRef = useRef<HTMLDivElement>(null);
 
-  // Project 02 — Time Pilot Aid refs
-  const timepilotCanvasRef = useRef<HTMLDivElement>(null);
-  const timepilotNumRef = useRef<HTMLDivElement>(null);
-  const timepilotTitleRef = useRef<HTMLHeadingElement>(null);
-  const timepilotDescRef = useRef<HTMLDivElement>(null);
-  const timepilotMetaRef = useRef<HTMLDivElement>(null);
+  const studyflowProject = PROJECTS.find((p) => p.id === 'studyflow');
+  const timePilotProject = PROJECTS.find((p) => p.id === 'time-pilot');
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = gsap.context(() => {
-      // 1. Oversized background typography parallax shift
       if (bgTextRef.current) {
         gsap.fromTo(
           bgTextRef.current,
-          { y: -90 },
+          { y: -60 },
           {
-            y: 90,
+            y: 60,
             ease: 'none',
             scrollTrigger: {
               trigger: sectionRef.current,
               start: 'top bottom',
               end: 'bottom top',
-              scrub: 1.5,
+              scrub: 1.2,
             },
           }
         );
       }
 
-      // 2. Heading words independent scroll parallax
       if (wordIdeasRef.current) {
         gsap.fromTo(
           wordIdeasRef.current,
-          { y: 30, x: -15 },
+          { x: -12 },
           {
-            y: -40,
-            x: 15,
+            x: 16,
             ease: 'none',
             scrollTrigger: {
               trigger: wordIdeasRef.current,
@@ -70,16 +65,15 @@ export const WorkSection: React.FC = () => {
       if (wordTakeRef.current) {
         gsap.fromTo(
           wordTakeRef.current,
-          { y: 50, x: 30 },
+          { x: 20 },
           {
-            y: -30,
-            x: -30,
+            x: -20,
             ease: 'none',
             scrollTrigger: {
               trigger: wordTakeRef.current,
               start: 'top bottom',
               end: 'bottom top',
-              scrub: 1.2,
+              scrub: 1,
             },
           }
         );
@@ -88,266 +82,242 @@ export const WorkSection: React.FC = () => {
       if (wordFormRef.current) {
         gsap.fromTo(
           wordFormRef.current,
-          { scale: 0.95, y: 20 },
+          { x: -10 },
           {
-            scale: 1.05,
-            y: -20,
+            x: 14,
             ease: 'none',
             scrollTrigger: {
               trigger: wordFormRef.current,
-              start: 'top 85%',
-              end: 'bottom 35%',
+              start: 'top bottom',
+              end: 'bottom top',
               scrub: 1,
             },
           }
         );
       }
 
-      // 3. Project 01 (StudyFlow): Entrance Motion
-      const tl1 = gsap.timeline({
-        scrollTrigger: {
-          trigger: studyflowCanvasRef.current,
-          start: 'top 80%',
-          toggleActions: 'play none none reverse',
-        },
-      });
-
-      if (studyflowCanvasRef.current) {
-        tl1.fromTo(
-          studyflowCanvasRef.current,
-          { opacity: 0, y: 50, scale: 0.98 },
-          { opacity: 1, y: 0, scale: 1, duration: 1.0, ease: 'power3.out' }
+      [studyflowRef.current, timepilotRef.current].forEach((el) => {
+        if (!el) return;
+        gsap.fromTo(
+          el,
+          { opacity: 0, y: 36 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.85,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 84%',
+              toggleActions: 'play none none none',
+            },
+          }
         );
-      }
-
-      // 4. Project 02 (Time Pilot Aid): Entrance Motion
-      const tl2 = gsap.timeline({
-        scrollTrigger: {
-          trigger: timepilotCanvasRef.current,
-          start: 'top 80%',
-          toggleActions: 'play none none reverse',
-        },
       });
-
-      if (timepilotCanvasRef.current) {
-        tl2.fromTo(
-          timepilotCanvasRef.current,
-          { opacity: 0, y: 50, scale: 0.98 },
-          { opacity: 1, y: 0, scale: 1, duration: 1.0, ease: 'power3.out' }
-        );
-      }
     }, sectionRef);
 
     return () => ctx.revert();
   }, []);
 
+  const openProject = (project?: Project) => {
+    if (project && onSelectProject) {
+      onSelectProject(project);
+    }
+  };
+
   return (
     <section
       id="projects"
       ref={sectionRef}
-      className="relative z-1 w-full min-h-screen bg-[#171515] text-[#FFF6E8] py-24 sm:py-32 px-6 sm:px-12 lg:px-20 overflow-hidden selection:bg-[#C1121F] selection:text-[#FFF6E8] border-t border-[#FFF6E8]/15"
+      className="relative w-full min-h-screen bg-[#111111] text-[#F5F5F5] py-24 sm:py-32 px-5 sm:px-10 lg:px-12 overflow-hidden border-t border-[#262626]"
     >
-      {/* Unique Project Current Background Environment */}
-      <ProjectsBackground />
-
-      {/* Faint Oversized Background Typography */}
+      {/* Subtle Oversized Editorial Watermark */}
       <div
         ref={bgTextRef}
+        aria-hidden="true"
         className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 overflow-hidden select-none"
       >
-        <span className="font-cinzel text-[22vw] font-black text-stroke-powder opacity-10 uppercase tracking-tighter whitespace-nowrap">
+        <span className="font-syne text-[20vw] font-extrabold text-stroke-subtle uppercase tracking-tighter whitespace-nowrap">
           CREATIONS
         </span>
       </div>
 
       <div className="relative z-10 w-full max-w-7xl mx-auto">
-        
-        {/* ============================================================ */}
-        {/* 1. PROJECT CHAPTER HEADING */}
-        {/* ============================================================ */}
-
-        {/* Small Label Marker */}
-        <div className="w-full mb-12 sm:mb-20 pb-4 border-b border-[#FFF6E8]/15 flex items-center justify-between">
+        {/* Top Section Marker */}
+        <div className="w-full mb-12 sm:mb-20 pb-4 border-b border-[#262626] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="w-2 h-2 rounded-full bg-[#C1121F]" />
-            <span className="font-syne text-[11px] tracking-[0.35em] text-[#C1121F] uppercase font-bold">
-              SELECTED WORK // 03
+            <span className="w-2 h-2 bg-[#CCFF00]" />
+            <span className="font-mono text-[11px] tracking-[0.28em] text-[#CCFF00] uppercase font-semibold">
+              04 / SELECTED WORK
             </span>
           </div>
-          <span className="font-mono text-[10px] tracking-[0.25em] text-[#FFF6E8]/60 uppercase hidden sm:inline font-bold">
-            PROJECT CURRENT ATMOSPHERE
+          <span className="font-mono text-[10px] sm:text-[11px] tracking-[0.24em] text-[#999999] uppercase">
+            FEATURED PROJECTS // 01 – 02
           </span>
         </div>
 
-        {/* Enormous Editorial Opening Statement */}
-        <div className="relative w-full my-12 sm:my-20 flex flex-col space-y-2 sm:space-y-4 preserve-3d">
-          <h1
+        {/* Oversized Editorial Statement */}
+        <div className="relative w-full my-10 sm:my-16 flex flex-col space-y-1 sm:space-y-3 select-none">
+          <h2
             ref={wordIdeasRef}
-            className="font-cinzel text-6xl sm:text-9xl xl:text-[11rem] font-black tracking-tighter text-[#FFF6E8] uppercase leading-[0.85] select-none self-start -ml-2 sm:-ml-6 drop-shadow-md"
+            className="font-syne text-6xl sm:text-8xl xl:text-[10.5rem] font-extrabold tracking-[-0.04em] text-[#F5F5F5] uppercase leading-[0.86] self-start"
           >
             IDEAS
-          </h1>
+          </h2>
 
-          <h1
+          <h2
             ref={wordTakeRef}
-            className="font-serif-italic font-normal italic text-7xl sm:text-[11rem] xl:text-[13rem] text-[#C1121F] leading-[0.8] tracking-tight select-none self-end md:mr-16 lg:mr-24 drop-shadow-md"
+            className="font-serif-italic font-normal italic text-7xl sm:text-[10rem] xl:text-[12.5rem] text-[#CCFF00] leading-[0.82] tracking-[-0.02em] self-end md:mr-12 lg:mr-20"
           >
             TAKE
-          </h1>
+          </h2>
 
-          <h1
+          <h2
             ref={wordFormRef}
-            className="font-syne font-extrabold text-5xl sm:text-8xl xl:text-[10rem] tracking-tight text-[#A9C6EA] uppercase leading-[0.9] select-none self-center ml-6 sm:ml-20 lg:ml-36 drop-shadow-md"
+            className="font-syne font-extrabold text-5xl sm:text-8xl xl:text-[9.5rem] tracking-[-0.03em] text-[#F5F5F5] uppercase leading-[0.88] self-center sm:ml-16 lg:ml-32"
           >
-            FORM<span className="text-[#C1121F]">.</span>
-          </h1>
+            FORM<span className="text-[#CCFF00]">.</span>
+          </h2>
         </div>
 
-        {/* Hairline Separator */}
-        <div className="w-full my-16 sm:my-24 border-t border-[#FFF6E8]/15 flex items-center justify-between text-[10px] font-mono text-[#A9C6EA] pt-4 font-bold">
-          <span>MAIN PROJECTS INDEX // 01 – 02</span>
-          <span className="w-16 h-px bg-[#C1121F]/50" />
-          <span>PROJECT CURRENT CANVAS</span>
+        {/* Index Divider */}
+        <div className="w-full my-14 sm:my-20 border-t border-[#262626] pt-4 flex items-center justify-between text-[10px] font-mono tracking-[0.22em] text-[#999999] uppercase">
+          <span>CASE STUDIES INDEX</span>
+          <span className="text-[#CCFF00]">CLICK TO INSPECT</span>
         </div>
 
-        {/* ============================================================ */}
-        {/* 2. PROJECT 01 — STUDYFLOW (Main Featured Project 01) */}
-        {/* ============================================================ */}
-        <div
-          ref={studyflowCanvasRef}
-          className="relative w-full min-h-[75vh] py-10 sm:py-16 px-4 sm:px-8 flex flex-col justify-between border-t-2 border-[#A9C6EA]/40 group transition-all duration-700 ease-out rounded-xs bg-[#171515]/75 backdrop-blur-md hover:bg-[#171515]/95 hover:shadow-2xl hover:shadow-[#A9C6EA]/20 hover:border-[#A9C6EA]"
-        >
-          {/* Top Info Bar */}
-          <div ref={studyflowNumRef} className="flex flex-wrap items-center justify-between gap-4 w-full">
-            <div className="flex items-center gap-3 font-mono text-xs text-[#A9C6EA]">
-              <span className="font-bold text-base px-3 py-1 bg-[#A9C6EA] text-[#171515] rounded-xs font-mono">01</span>
-              <span className="w-8 h-px bg-[#A9C6EA]/50" />
-              <span className="font-syne text-[11px] tracking-[0.25em] text-[#A9C6EA] uppercase font-bold bg-[#A9C6EA]/15 px-3 py-1 border border-[#A9C6EA]/40 rounded-xs">
-                FEATURED WORK // AI & PRODUCTIVITY
-              </span>
+        {/* PROJECT SHOWCASES */}
+        <div className="space-y-12 sm:space-y-16">
+          {/* ============================================================ */}
+          {/* PROJECT 01 — STUDYFLOW                                       */}
+          {/* ============================================================ */}
+          <article
+            ref={studyflowRef}
+            onClick={() => openProject(studyflowProject)}
+            data-cursor="hover"
+            className="group relative w-full bg-[#080808] border border-[#262626] hover:border-[#CCFF00] transition-colors duration-300 cursor-pointer"
+          >
+            {/* Top Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-4 px-6 sm:px-8 py-4 border-b border-[#262626]">
+              <div className="flex items-center gap-3 font-mono text-xs">
+                <span className="font-bold text-xs px-2.5 py-1 bg-[#CCFF00] text-[#080808]">
+                  01
+                </span>
+                <span className="text-[11px] tracking-[0.22em] text-[#999999] uppercase">
+                  FEATURED WORK // AI &amp; PRODUCTIVITY
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openProject(studyflowProject);
+                }}
+                className="flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] uppercase text-[#F5F5F5] group-hover:text-[#CCFF00] transition-colors cursor-pointer"
+              >
+                <span>VIEW PROJECT</span>
+                <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </button>
             </div>
 
-            {/* Minimal Arrow Interaction Indicator */}
-            <div
-              data-cursor="hover"
-              className="flex items-center gap-2 font-mono text-xs text-[#FFF6E8] group-hover:text-[#A9C6EA] transition-colors cursor-pointer font-bold"
-            >
-              <span className="font-syne text-[11px] tracking-[0.2em] uppercase">VIEW PROJECT</span>
-              <span className="font-sans text-base transform group-hover:translate-x-1.5 group-hover:-translate-y-1.5 transition-transform duration-300">
-                ↗
-              </span>
+            {/* Asymmetric Content Spread */}
+            <div className="grid grid-cols-1 lg:grid-cols-12">
+              <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-8">
+                <h3 className="font-syne text-5xl sm:text-7xl xl:text-8xl font-extrabold text-[#F5F5F5] group-hover:text-[#CCFF00] tracking-[-0.03em] leading-[0.88] uppercase transition-colors duration-300">
+                  STUDYFLOW
+                </h3>
+
+                <p className="font-sans text-base sm:text-lg text-[#999999] leading-relaxed max-w-xl border-l-2 border-[#CCFF00] pl-5">
+                  StudyFlow is an AI-powered student productivity platform that transforms exam
+                  preparation into a personalized daily workflow with intelligent planning, progress
+                  analytics, quizzes, study notes, and an AI learning assistant.
+                </p>
+              </div>
+
+              {/* Mockup Preview Frame */}
+              <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-[#262626] bg-[#0B0B0B] overflow-hidden relative min-h-[240px] sm:min-h-[300px]">
+                <img
+                  src="/studyflow_mockup.jpg"
+                  alt="StudyFlow interface preview"
+                  loading="lazy"
+                  className="w-full h-full object-cover object-center opacity-85 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-500 ease-out"
+                />
+              </div>
             </div>
-          </div>
 
-          {/* Large Off-Center Project Title (Positioned Upper-Right) */}
-          <div className="my-8 sm:my-14 self-end text-right max-w-full group-hover:-translate-x-2 transition-transform duration-500">
-            <h2
-              ref={studyflowTitleRef}
-              data-cursor="hover"
-              className="font-cinzel text-6xl sm:text-8xl xl:text-[10rem] font-black text-[#FFF6E8] tracking-tighter leading-[0.85] group-hover:text-[#A9C6EA] transition-all duration-500 block select-none drop-shadow-md"
-            >
-              STUDYFLOW
-            </h2>
-          </div>
+            {/* Bottom Metadata Strip */}
+            <div className="px-6 sm:px-8 py-4 border-t border-[#262626] flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] text-[#999999] uppercase">
+              <span>AI &nbsp;/&nbsp; STUDENT PRODUCTIVITY &nbsp;/&nbsp; WEB APPLICATION</span>
+              <span className="text-[#CCFF00]">01 // FLAGSHIP</span>
+            </div>
+          </article>
 
-          {/* Description (Positioned Lower-Left with Accent Border) */}
-          <div
-            ref={studyflowDescRef}
-            className="self-start max-w-2xl border-l-3 border-[#A9C6EA] pl-5 sm:pl-8 my-4 bg-[#FFF6E8]/05 py-3 rounded-r-xs"
+          {/* ============================================================ */}
+          {/* PROJECT 02 — TIME PILOT AID                                  */}
+          {/* ============================================================ */}
+          <article
+            ref={timepilotRef}
+            onClick={() => openProject(timePilotProject)}
+            data-cursor="hover"
+            className="group relative w-full bg-[#080808] border border-[#262626] hover:border-[#CCFF00] transition-colors duration-300 cursor-pointer"
           >
-            <p className="font-sans font-normal text-base sm:text-xl text-[#FFF6E8]/90 leading-relaxed tracking-wide">
-              StudyFlow is an AI-powered student productivity platform that transforms exam preparation into a personalized daily workflow with intelligent planning, progress analytics, quizzes, study notes, and an AI learning assistant.
-            </p>
-          </div>
+            {/* Top Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-4 px-6 sm:px-8 py-4 border-b border-[#262626]">
+              <div className="flex items-center gap-3 font-mono text-xs">
+                <span className="font-bold text-xs px-2.5 py-1 bg-[#CCFF00] text-[#080808]">
+                  02
+                </span>
+                <span className="text-[11px] tracking-[0.22em] text-[#999999] uppercase">
+                  FEATURED WORK // EMERGENCY SYSTEM
+                </span>
+              </div>
 
-          {/* Slash-Separated Metadata (Positioned Bottom-Right) */}
-          <div
-            ref={studyflowMetaRef}
-            className="self-end pt-6 border-t border-[#FFF6E8]/15 w-full flex justify-end font-syne text-[10px] sm:text-xs tracking-[0.25em] text-[#A9C6EA] uppercase font-bold"
-          >
-            <span>AI &nbsp;/&nbsp; STUDENT PRODUCTIVITY &nbsp;/&nbsp; WEB APPLICATION</span>
-          </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openProject(timePilotProject);
+                }}
+                className="flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] uppercase text-[#F5F5F5] group-hover:text-[#CCFF00] transition-colors cursor-pointer"
+              >
+                <span>VIEW PROJECT</span>
+                <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </button>
+            </div>
+
+            {/* Reversed Asymmetric Spread */}
+            <div className="grid grid-cols-1 lg:grid-cols-12">
+              {/* Mockup Preview Frame (Left on Desktop) */}
+              <div className="lg:col-span-5 order-2 lg:order-1 border-t lg:border-t-0 lg:border-r border-[#262626] bg-[#0B0B0B] overflow-hidden relative min-h-[240px] sm:min-h-[300px]">
+                <img
+                  src="/timepilot_mockup.jpg"
+                  alt="Time Pilot Aid interface preview"
+                  loading="lazy"
+                  className="w-full h-full object-cover object-center opacity-85 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-500 ease-out"
+                />
+              </div>
+
+              <div className="lg:col-span-7 order-1 lg:order-2 p-6 sm:p-10 flex flex-col justify-between space-y-8 lg:text-right lg:items-end">
+                <h3 className="font-serif-italic font-normal italic text-5xl sm:text-7xl xl:text-8xl text-[#CCFF00] group-hover:text-[#F5F5F5] tracking-[-0.02em] leading-[0.88] uppercase transition-colors duration-300">
+                  TIME PILOT AID
+                </h3>
+
+                <p className="font-sans text-base sm:text-lg text-[#999999] leading-relaxed max-w-xl border-l-2 lg:border-l-0 lg:border-r-2 border-[#CCFF00] pl-5 lg:pl-0 lg:pr-5">
+                  Emergency assistance platform focused on immediate guidance and nearby blood donor
+                  discovery.
+                </p>
+              </div>
+            </div>
+
+            {/* Bottom Metadata Strip */}
+            <div className="px-6 sm:px-8 py-4 border-t border-[#262626] flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] text-[#999999] uppercase">
+              <span>EMERGENCY ASSISTANCE &nbsp;/&nbsp; WEB APPLICATION &nbsp;/&nbsp; BLOOD DONOR DISCOVERY</span>
+              <span className="text-[#CCFF00]">02 // RESPONSE</span>
+            </div>
+          </article>
         </div>
-
-        {/* Asymmetric Section Divider Line */}
-        <div className="w-full my-12 sm:my-20 flex items-center justify-between font-mono text-[10px] text-[#A9C6EA] font-bold">
-          <span className="w-16 h-px bg-[#A9C6EA]/40" />
-          <span>PROJECT CURRENT TRANSITION // 01 → 02</span>
-          <span className="w-32 h-px bg-[#C1121F]/40" />
-        </div>
-
-        {/* ============================================================ */}
-        {/* 3. PROJECT 02 — TIME PILOT AID (Main Featured Project 02) */}
-        {/* ============================================================ */}
-        <div
-          ref={timepilotCanvasRef}
-          className="relative w-full min-h-[75vh] py-10 sm:py-16 px-4 sm:px-8 flex flex-col justify-between border-t-2 border-[#C1121F]/40 group transition-all duration-700 ease-out rounded-xs bg-[#171515]/75 backdrop-blur-md hover:bg-[#171515]/95 hover:shadow-2xl hover:shadow-[#C1121F]/20 hover:border-[#C1121F] mt-8 sm:mt-16"
-        >
-          {/* Top Info Bar (Reversed Direction) */}
-          <div ref={timepilotNumRef} className="flex flex-wrap items-center justify-between gap-4 w-full">
-            {/* Minimal Arrow Interaction Indicator */}
-            <div
-              data-cursor="hover"
-              className="flex items-center gap-2 font-mono text-xs text-[#FFF6E8] group-hover:text-[#C1121F] transition-colors cursor-pointer font-bold"
-            >
-              <span className="font-sans text-base transform group-hover:-translate-x-1.5 group-hover:-translate-y-1.5 transition-transform duration-300">
-                ↖
-              </span>
-              <span className="font-syne text-[11px] tracking-[0.2em] uppercase">VIEW PROJECT</span>
-            </div>
-
-            <div className="flex items-center gap-3 font-mono text-xs text-[#FFF6E8]">
-              <span className="font-syne text-[11px] tracking-[0.25em] text-[#C1121F] uppercase font-bold bg-[#C1121F]/15 px-3 py-1 border border-[#C1121F]/40 rounded-xs">
-                FEATURED WORK // EMERGENCY SYSTEM
-              </span>
-              <span className="w-8 h-px bg-[#C1121F]/50" />
-              <span className="font-bold text-base px-3 py-1 bg-[#C1121F] text-[#FFF6E8] rounded-xs font-mono">02</span>
-            </div>
-          </div>
-
-          {/* Large Project Title (Positioned Upper-Left, Serif Italic Style) */}
-          <div className="my-8 sm:my-14 self-start text-left max-w-full group-hover:translate-x-2 transition-transform duration-500">
-            <h2
-              ref={timepilotTitleRef}
-              data-cursor="hover"
-              className="font-serif-italic font-normal italic text-6xl sm:text-8xl xl:text-[10rem] text-[#C1121F] tracking-tight leading-[0.85] group-hover:text-[#FFF6E8] transition-all duration-500 block select-none drop-shadow-md"
-            >
-              TIME PILOT AID
-            </h2>
-          </div>
-
-          {/* Description (Positioned Lower-Right with Accent Border) */}
-          <div
-            ref={timepilotDescRef}
-            className="self-end max-w-2xl border-r-3 border-[#C1121F] pr-5 sm:pr-8 text-right my-4 bg-[#FFF6E8]/05 py-3 rounded-l-xs"
-          >
-            <p className="font-sans font-normal text-base sm:text-xl text-[#FFF6E8]/90 leading-relaxed tracking-wide">
-              Emergency assistance platform focused on immediate guidance and nearby blood donor discovery.
-            </p>
-          </div>
-
-          {/* Vertical List Metadata (Positioned Bottom-Left) */}
-          <div
-            ref={timepilotMetaRef}
-            className="self-start pt-6 border-t border-[#FFF6E8]/15 w-full flex flex-col space-y-1 font-syne text-[10px] sm:text-xs tracking-[0.25em] text-[#C1121F] uppercase font-bold"
-          >
-            <div className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#C1121F]" />
-              <span>EMERGENCY ASSISTANCE</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#C1121F]" />
-              <span>WEB APPLICATION</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#C1121F]" />
-              <span>BLOOD DONOR DISCOVERY</span>
-            </div>
-          </div>
-        </div>
-
       </div>
     </section>
   );
 };
-

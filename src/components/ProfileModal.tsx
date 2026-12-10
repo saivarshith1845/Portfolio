@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { PORTRAIT_IMAGE_URL } from '../data/portfolioData';
+import { X, ArrowUpRight } from 'lucide-react';
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -17,7 +17,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, onC
       window.addEventListener('keydown', handleKeyDown);
     }
     return () => {
-      document.body.style.overflow = 'auto';
+      document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);
@@ -28,64 +28,67 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, onC
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 bg-[#171515]/80 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
+      aria-label="Sai Varshith profile"
+      className="fixed inset-0 bg-[#080808]/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="bg-[#171515] border border-[#C1121F]/40 max-w-lg w-full p-6 sm:p-8 rounded-xs shadow-2xl relative text-[#FFF6E8]"
+        className="bg-[#111111] border border-[#262626] max-w-lg w-full p-6 sm:p-8 relative text-[#F5F5F5] animate-panel-in"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
           aria-label="Close profile card"
-          className="absolute top-4 right-4 text-[#FFF6E8]/70 hover:text-[#C1121F] transition-colors p-1 rounded-xs hover:bg-[#FFF6E8]/10"
+          className="absolute top-4 right-4 text-[#999999] hover:text-[#CCFF00] transition-colors p-2 border border-transparent hover:border-[#262626] cursor-pointer"
         >
-          <span className="material-symbols-outlined text-2xl">close</span>
+          <X className="w-5 h-5" />
         </button>
 
-        <div className="flex items-center gap-4 mb-6">
+        <div className="flex items-center gap-4 mb-6 pb-6 border-b border-[#262626]">
           <img
             src="/images/sai-varshith.jpg"
             alt="Sai Varshith"
-            referrerPolicy="no-referrer"
-            className="w-16 h-16 rounded-full object-cover object-top border-2 border-[#C1121F] shadow-md"
+            className="w-16 h-16 object-cover object-top border border-[#CCFF00]"
           />
           <div>
-            <span className="text-[10px] font-syne font-bold text-[#C1121F] tracking-widest block mb-0.5 uppercase">
-              DATA SCIENCE & CSE BUILDER
+            <span className="text-[10px] font-mono text-[#CCFF00] tracking-[0.22em] block mb-1 uppercase">
+              DATA SCIENCE &amp; CSE BUILDER
             </span>
-            <h3 className="font-cinzel text-2xl text-[#FFF6E8] font-bold">
+            <h3 className="font-syne text-2xl text-[#F5F5F5] font-extrabold tracking-tight uppercase">
               Sai Varshith
             </h3>
-            <p className="text-xs text-[#A9C6EA] font-sans">MLRIT Hyderabad, India • 2nd Year B.Tech</p>
+            <p className="text-xs text-[#999999] font-sans mt-0.5">
+              MLRIT Hyderabad, India • 2nd Year B.Tech
+            </p>
           </div>
         </div>
 
-        <div className="space-y-3 text-sm text-[#FFF6E8]/90 mb-6 leading-relaxed font-sans font-light">
-          <p>
-            Passionate developer specialized in full-stack web platforms and applied artificial intelligence.
-            Focused on crafting high-throughput algorithmic backends, autonomous reasoning loops, and refined editorial interfaces.
+        <div className="space-y-4 text-sm text-[#F5F5F5]/90 mb-6 leading-relaxed font-sans">
+          <p className="text-[#999999]">
+            B.Tech CSE (Data Science) student interested in building web applications and interactive
+            digital experiences, combining clean design with thoughtful engineering details.
           </p>
-          <div className="p-3.5 bg-[#FFF6E8]/5 rounded-xs border border-[#C1121F]/20 flex flex-col gap-1.5 text-xs font-sans">
-            <div className="flex justify-between">
-              <span className="text-[#A9C6EA]">Current Focus:</span>
-              <span className="text-[#FFF6E8] font-semibold">AI Student Platform</span>
+
+          <div className="bg-[#080808] border border-[#262626] divide-y divide-[#262626] text-xs font-mono">
+            <div className="flex justify-between p-3">
+              <span className="text-[#999999] uppercase">Current Focus</span>
+              <span className="text-[#CCFF00] font-semibold">StudyFlow / AI Platform</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-[#A9C6EA]">Availability:</span>
-              <span className="text-[#FFF6E8]">Open for Research & Collaborations</span>
+            <div className="flex justify-between p-3">
+              <span className="text-[#999999] uppercase">Availability</span>
+              <span className="text-[#F5F5F5]">Open for Collaborations</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-[#A9C6EA]">Location:</span>
-              <span className="text-[#FFF6E8]">Hyderabad, India</span>
+            <div className="flex justify-between p-3">
+              <span className="text-[#999999] uppercase">Location</span>
+              <span className="text-[#F5F5F5]">Hyderabad, India</span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#FFF6E8]/15">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#262626]">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-xs font-syne text-[#FFF6E8]/70 hover:text-[#C1121F] transition-colors uppercase font-bold"
+            className="px-4 py-2.5 text-xs font-mono text-[#999999] hover:text-[#F5F5F5] transition-colors uppercase cursor-pointer"
           >
             Dismiss
           </button>
@@ -94,9 +97,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, onC
               onClose();
               onContactClick();
             }}
-            className="px-5 py-2.5 bg-[#C1121F] hover:bg-[#FFF6E8] text-[#FFF6E8] hover:text-[#171515] rounded-xs font-syne text-xs font-bold tracking-wider transition-all uppercase"
+            className="px-5 py-2.5 bg-[#CCFF00] hover:bg-[#F5F5F5] text-[#080808] font-syne text-xs font-extrabold tracking-wider transition-colors uppercase inline-flex items-center gap-1.5 cursor-pointer"
           >
-            Send Inquiry
+            <span>Send Inquiry</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>

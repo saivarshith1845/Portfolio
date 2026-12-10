@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { AnimatedLightBackground } from './AnimatedLightBackground';
+import { ArrowUpRight } from 'lucide-react';
 
 export const ContactSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -10,223 +10,171 @@ export const ContactSection: React.FC = () => {
   const line1Ref = useRef<HTMLHeadingElement>(null);
   const line2Ref = useRef<HTMLHeadingElement>(null);
   const line3Ref = useRef<HTMLHeadingElement>(null);
-
   const contactRowRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = gsap.context(() => {
-      // Background faint typography parallax shift
       if (bgTextRef.current) {
         gsap.fromTo(
           bgTextRef.current,
-          { y: -60 },
+          { y: -45 },
           {
-            y: 60,
+            y: 45,
             ease: 'none',
             scrollTrigger: {
               trigger: sectionRef.current,
               start: 'top bottom',
               end: 'bottom top',
-              scrub: 1.5,
+              scrub: 1.2,
             },
           }
         );
       }
 
-      // Closing Statement Staggered Motion Reveal
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: 'top 75%',
-          toggleActions: 'play none none reverse',
+          start: 'top 78%',
+          toggleActions: 'play none none none',
         },
       });
 
-      if (line1Ref.current) {
-        tl.fromTo(
-          line1Ref.current,
-          { opacity: 0, y: 40 },
-          { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' },
-          0.1
-        );
-      }
-
-      if (line2Ref.current) {
-        tl.fromTo(
-          line2Ref.current,
-          { opacity: 0, y: 45 },
-          { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' },
-          0.25
-        );
-      }
-
-      if (line3Ref.current) {
-        tl.fromTo(
-          line3Ref.current,
-          { opacity: 0, y: 50 },
-          { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' },
-          0.4
-        );
-      }
-
-      if (contactRowRef.current) {
-        tl.fromTo(
-          contactRowRef.current,
-          { opacity: 0, y: 30 },
-          { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' },
-          0.6
-        );
-      }
-
-      if (footerRef.current) {
-        tl.fromTo(
-          footerRef.current,
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' },
-          0.75
-        );
-      }
+      [line1Ref.current, line2Ref.current, line3Ref.current, contactRowRef.current, footerRef.current].forEach(
+        (el, idx) => {
+          if (!el) return;
+          tl.fromTo(
+            el,
+            { opacity: 0, y: 28 },
+            { opacity: 1, y: 0, duration: 0.75, ease: 'power3.out' },
+            idx * 0.1
+          );
+        }
+      );
     }, sectionRef);
 
     return () => ctx.revert();
   }, []);
 
+  const links = [
+    {
+      label: 'EMAIL',
+      value: 'tannerusaivarshith55@gmail.com',
+      href: 'mailto:tannerusaivarshith55@gmail.com',
+      external: false,
+    },
+    {
+      label: 'GITHUB',
+      value: 'github.com/saivarshith1845',
+      href: 'https://github.com/saivarshith1845',
+      external: true,
+    },
+    {
+      label: 'LINKEDIN',
+      value: 'linkedin.com/in/sai-varshith-5282413b5',
+      href: 'https://www.linkedin.com/in/sai-varshith-5282413b5',
+      external: true,
+    },
+  ];
+
   return (
     <footer
       id="contact"
       ref={sectionRef}
-      className="relative z-1 w-full min-h-screen bg-transparent text-[#171515] py-20 sm:py-28 px-6 sm:px-12 lg:px-20 overflow-hidden flex flex-col justify-between selection:bg-[#C1121F] selection:text-[#FFF6E8] border-t border-[#171515]/15 bg-grid-lines-blue"
+      className="relative w-full min-h-screen bg-[#111111] text-[#F5F5F5] py-20 sm:py-28 px-5 sm:px-10 lg:px-12 overflow-hidden flex flex-col justify-between border-t border-[#262626]"
     >
-      {/* Reusable Living Canvas Background for Light Sections */}
-      <AnimatedLightBackground seed={4} />
-
-      {/* Faint Oversized Background Typography */}
+      {/* Subtle Oversized Background Typography */}
       <div
         ref={bgTextRef}
+        aria-hidden="true"
         className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 overflow-hidden select-none"
       >
-        <span className="font-cinzel text-[22vw] font-black text-stroke-crimson opacity-15 uppercase tracking-tighter whitespace-nowrap">
+        <span className="font-syne text-[18vw] font-extrabold text-stroke-subtle uppercase tracking-tighter whitespace-nowrap">
           COLLABORATE
         </span>
       </div>
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col justify-between h-full flex-1">
-        
-        {/* Small Top Label */}
-        <div className="w-full mb-12 sm:mb-16 pb-4 border-b border-[#171515]/15 flex items-center justify-between">
+      <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col justify-between flex-1">
+        {/* Top Section Marker */}
+        <div className="w-full mb-12 sm:mb-16 pb-4 border-b border-[#262626] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="w-2 h-2 rounded-full bg-[#C1121F]" />
-            <span className="font-syne text-[11px] tracking-[0.35em] text-[#C1121F] uppercase font-bold">
-              GET IN TOUCH // 05
+            <span className="w-2 h-2 bg-[#CCFF00]" />
+            <span className="font-mono text-[11px] tracking-[0.28em] text-[#CCFF00] uppercase font-semibold">
+              06 / CONTACT
             </span>
           </div>
-          <span className="font-mono text-[10px] tracking-[0.25em] text-[#171515]/60 uppercase hidden sm:inline font-bold">
+          <span className="font-mono text-[10px] sm:text-[11px] tracking-[0.24em] text-[#999999] uppercase">
             OPEN FOR COLLABORATION
           </span>
         </div>
 
-        {/* Huge Editorial Closing Statement */}
-        <div className="relative w-full my-auto py-8 sm:py-16 flex flex-col space-y-2 sm:space-y-4 preserve-3d">
+        {/* Editorial Closing Statement */}
+        <div className="relative w-full my-auto py-8 sm:py-14 flex flex-col space-y-1 sm:space-y-3 select-none">
           <h2
             ref={line1Ref}
-            className="font-cinzel text-5xl sm:text-8xl xl:text-9xl font-black text-[#171515] tracking-tight uppercase leading-[0.9] select-none self-start"
+            className="font-syne text-5xl sm:text-8xl xl:text-9xl font-extrabold text-[#F5F5F5] tracking-[-0.04em] uppercase leading-[0.88] self-start"
           >
-            LET'S BUILD
+            LET&apos;S BUILD
           </h2>
 
           <h2
             ref={line2Ref}
-            className="font-serif-italic font-normal italic text-6xl sm:text-9xl xl:text-[11rem] text-[#C1121F] leading-[0.8] tracking-tight select-none self-center ml-2 sm:ml-16"
+            className="font-serif-italic font-normal italic text-6xl sm:text-9xl xl:text-[11rem] text-[#CCFF00] leading-[0.82] tracking-[-0.02em] self-center sm:ml-12"
           >
             SOMETHING
           </h2>
 
           <h2
             ref={line3Ref}
-            className="font-syne font-extrabold text-4xl sm:text-7xl xl:text-8xl text-[#171515] uppercase leading-[0.95] select-none self-end"
+            className="font-syne font-extrabold text-4xl sm:text-7xl xl:text-8xl text-[#F5F5F5] tracking-[-0.03em] uppercase leading-[0.9] self-end"
           >
-            WORTH SEEING<span className="text-[#C1121F]">.</span>
+            WORTH SEEING<span className="text-[#CCFF00]">.</span>
           </h2>
         </div>
 
-        {/* Minimal Contact Row (Real Clickable Links) */}
+        {/* Contact Grid */}
         <div
           ref={contactRowRef}
-          className="w-full my-10 sm:my-16 pt-8 border-t border-[#171515]/15 grid grid-cols-1 md:grid-cols-3 gap-8"
+          className="w-full my-10 sm:my-14 grid grid-cols-1 md:grid-cols-3 gap-px bg-[#262626] border border-[#262626]"
         >
-          {/* Email */}
-          <a
-            href="mailto:tannerusaivarshith55@gmail.com"
-            data-cursor="hover"
-            className="group flex flex-col space-y-1.5 border-b md:border-b-0 md:border-r border-[#171515]/15 pb-6 md:pb-0 md:pr-6 transition-all duration-300"
-          >
-            <span className="font-mono text-[10px] tracking-[0.25em] text-[#C1121F] uppercase flex items-center justify-between font-bold">
-              <span>EMAIL</span>
-              <span className="font-sans text-xs transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300">↗</span>
-            </span>
-            <span className="font-sans text-xs sm:text-sm text-[#171515] group-hover:text-[#C1121F] transition-colors duration-300 truncate font-semibold">
-              tannerusaivarshith55@gmail.com
-            </span>
-            <span className="w-0 group-hover:w-full h-px bg-[#C1121F] transition-all duration-300" />
-          </a>
+          {links.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noopener noreferrer' : undefined}
+              data-cursor="hover"
+              className="group bg-[#080808] hover:bg-[#141414] p-6 sm:p-7 flex flex-col justify-between space-y-4 transition-colors duration-200"
+            >
+              <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.24em] text-[#CCFF00] uppercase">
+                <span>{item.label}</span>
+                <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </div>
 
-          {/* GitHub */}
-          <a
-            href="https://github.com/saivarshith1845"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-cursor="hover"
-            className="group flex flex-col space-y-1.5 border-b md:border-b-0 md:border-r border-[#171515]/15 pb-6 md:pb-0 md:pr-6 transition-all duration-300"
-          >
-            <span className="font-mono text-[10px] tracking-[0.25em] text-[#C1121F] uppercase flex items-center justify-between font-bold">
-              <span>GITHUB</span>
-              <span className="font-sans text-xs transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300">↗</span>
-            </span>
-            <span className="font-sans text-xs sm:text-sm text-[#171515] group-hover:text-[#C1121F] transition-colors duration-300 truncate font-semibold">
-              github.com/saivarshith1845
-            </span>
-            <span className="w-0 group-hover:w-full h-px bg-[#C1121F] transition-all duration-300" />
-          </a>
-
-          {/* LinkedIn */}
-          <a
-            href="https://www.linkedin.com/in/sai-varshith-5282413b5"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-cursor="hover"
-            className="group flex flex-col space-y-1.5 transition-all duration-300"
-          >
-            <span className="font-mono text-[10px] tracking-[0.25em] text-[#C1121F] uppercase flex items-center justify-between font-bold">
-              <span>LINKEDIN</span>
-              <span className="font-sans text-xs transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300">↗</span>
-            </span>
-            <span className="font-sans text-xs sm:text-sm text-[#171515] group-hover:text-[#C1121F] transition-colors duration-300 truncate font-semibold">
-              linkedin.com/in/sai-varshith-5282413b5
-            </span>
-            <span className="w-0 group-hover:w-full h-px bg-[#C1121F] transition-all duration-300" />
-          </a>
+              <span className="font-sans text-sm sm:text-base text-[#F5F5F5] group-hover:text-[#CCFF00] transition-colors truncate font-medium">
+                {item.value}
+              </span>
+            </a>
+          ))}
         </div>
 
-        {/* Minimal Editorial Footer Line */}
+        {/* Minimal Footer */}
         <div
           ref={footerRef}
-          className="w-full pt-6 border-t border-[#171515]/15 flex flex-col sm:flex-row items-center justify-between text-[10px] tracking-[0.25em] text-[#171515]/70 uppercase font-sans gap-3"
+          className="w-full pt-6 border-t border-[#262626] flex flex-col sm:flex-row items-center justify-between text-[10px] tracking-[0.24em] text-[#999999] uppercase font-mono gap-3"
         >
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#C1121F]" />
-            <span className="font-syne font-bold text-[#171515]">SAI VARSHITH</span>
-            <span className="text-[#C1121F]">|</span>
-            <span className="font-medium">B.TECH CSE · DATA SCIENCE</span>
+            <span className="w-1.5 h-1.5 bg-[#CCFF00]" />
+            <span className="text-[#F5F5F5] font-semibold">SAI VARSHITH</span>
+            <span className="text-[#262626]">|</span>
+            <span>B.TECH CSE · DATA SCIENCE</span>
           </div>
 
-          <div className="font-mono text-[#C1121F] font-bold">
-            © 2026 ALL RIGHTS RESERVED
-          </div>
+          <div className="text-[#999999]">© 2026 ALL RIGHTS RESERVED</div>
         </div>
-
       </div>
     </footer>
   );

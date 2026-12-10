@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { User, X, ArrowUpRight } from 'lucide-react';
 
 export type NavSection = 'home' | 'about' | 'skills' | 'projects' | 'journey' | 'contact';
 
@@ -8,35 +9,40 @@ interface HeaderProps {
   onOpenProfile?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ activeSection = 'home', onNavigate, onOpenProfile }) => {
+const NAV_ITEMS: { id: NavSection; label: string; index: string }[] = [
+  { id: 'home', label: 'HOME', index: '01' },
+  { id: 'about', label: 'ABOUT', index: '02' },
+  { id: 'skills', label: 'SKILLS', index: '03' },
+  { id: 'projects', label: 'PROJECTS', index: '04' },
+  { id: 'journey', label: 'HACKATHONS', index: '05' },
+  { id: 'contact', label: 'CONTACT', index: '06' },
+];
+
+export const Header: React.FC<HeaderProps> = ({
+  activeSection = 'home',
+  onNavigate,
+  onOpenProfile,
+}) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [currentSection, setCurrentSection] = useState<NavSection>(activeSection);
 
-  const navItems: { id: NavSection; label: string }[] = [
-    { id: 'home', label: 'HOME' },
-    { id: 'about', label: 'ABOUT' },
-    { id: 'skills', label: 'SKILLS' },
-    { id: 'projects', label: 'PROJECTS' },
-    { id: 'journey', label: 'HACKATHONS' },
-    { id: 'contact', label: 'CONTACT' },
-  ];
-
-  // Scroll spy to detect active section automatically
   useEffect(() => {
     const handleScroll = () => {
-      const sections: NavSection[] = ['home', 'about', 'skills', 'projects', 'journey', 'contact'];
-      const scrollPos = window.scrollY + 250;
-
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sections[i]);
-        if (el && el.offsetTop <= scrollPos) {
-          setCurrentSection(sections[i]);
-          break;
+      const triggerLine = window.innerHeight * 0.35;
+      for (let i = NAV_ITEMS.length - 1; i >= 0; i--) {
+        const el = document.getElementById(NAV_ITEMS[i].id);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= triggerLine) {
+            setCurrentSection(NAV_ITEMS[i].id);
+            break;
+          }
         }
       }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -56,28 +62,29 @@ export const Header: React.FC<HeaderProps> = ({ activeSection = 'home', onNaviga
 
   return (
     <>
-      <header className="fixed top-0 left-0 w-full z-40 bg-[#FFF6E8]/90 backdrop-blur-md border-b border-[#171515]/10 transition-all duration-300">
-        <div className="h-16 max-w-7xl mx-auto px-6 sm:px-12 flex items-center justify-between">
-          
-          {/* LEFT: SV Monogram with Crimson Rule Line */}
+      <header className="fixed top-0 left-0 w-full z-40 bg-[#080808]/90 backdrop-blur-md border-b border-[#262626] transition-colors duration-300">
+        <div className="h-16 max-w-7xl mx-auto px-5 sm:px-10 lg:px-12 flex items-center justify-between">
+          {/* LEFT: SV Monogram */}
           <button
             onClick={() => handleNavClick('home')}
             data-cursor="hover"
             className="group flex items-center gap-3 cursor-pointer focus:outline-none"
             title="Sai Varshith Portfolio"
           >
-            <div className="w-7 h-7 rounded-full bg-[#171515] flex items-center justify-center border border-[#171515] group-hover:bg-[#C1121F] transition-colors">
-              <span className="font-cinzel text-xs font-bold text-[#FFF6E8]">SV</span>
+            <div className="w-8 h-8 bg-[#111111] border border-[#262626] group-hover:bg-[#CCFF00] group-hover:border-[#CCFF00] flex items-center justify-center transition-colors duration-200">
+              <span className="font-syne text-xs font-extrabold text-[#F5F5F5] group-hover:text-[#080808] tracking-tighter">
+                SV
+              </span>
             </div>
-            <span className="w-5 h-px bg-[#C1121F] transition-all duration-300 group-hover:w-8" />
-            <span className="font-syne text-[10px] tracking-[0.25em] text-[#171515] uppercase font-bold hidden sm:inline">
+            <span className="w-4 h-px bg-[#262626] group-hover:w-7 group-hover:bg-[#CCFF00] transition-all duration-300" />
+            <span className="font-syne text-[11px] tracking-[0.22em] text-[#F5F5F5] uppercase font-bold hidden sm:inline">
               SAI VARSHITH
             </span>
           </button>
 
-          {/* DESKTOP NAV (CENTER/LEFT) */}
-          <nav className="hidden md:flex items-center gap-7">
-            {navItems.map((item) => {
+          {/* DESKTOP NAV */}
+          <nav className="hidden md:flex items-center gap-7" aria-label="Primary navigation">
+            {NAV_ITEMS.map((item) => {
               const isActive = currentSection === item.id;
               return (
                 <button
@@ -85,14 +92,13 @@ export const Header: React.FC<HeaderProps> = ({ activeSection = 'home', onNaviga
                   onClick={() => handleNavClick(item.id)}
                   data-cursor="hover"
                   aria-current={isActive ? 'page' : undefined}
-                  className={`group relative text-[10px] tracking-[0.25em] font-syne font-bold uppercase py-1 transition-colors cursor-pointer ${
-                    isActive ? 'text-[#C1121F]' : 'text-[#171515] hover:text-[#C1121F]'
+                  className={`group relative text-[10px] tracking-[0.22em] font-syne font-bold uppercase py-1.5 transition-colors cursor-pointer ${
+                    isActive ? 'text-[#CCFF00]' : 'text-[#999999] hover:text-[#F5F5F5]'
                   }`}
                 >
                   {item.label}
-                  {/* Subtle hover/active underline animation */}
                   <span
-                    className={`absolute bottom-0 left-0 h-[1.5px] bg-[#C1121F] transition-all duration-300 ${
+                    className={`absolute bottom-0 left-0 h-[1.5px] bg-[#CCFF00] transition-all duration-300 ${
                       isActive ? 'w-full' : 'w-0 group-hover:w-full'
                     }`}
                   />
@@ -101,95 +107,113 @@ export const Header: React.FC<HeaderProps> = ({ activeSection = 'home', onNaviga
             })}
           </nav>
 
-          {/* DESKTOP RIGHT: BUILD // LEARN // GROW & PROFILE TRIGGER */}
-          <div className="hidden lg:flex items-center gap-6">
-            <span className="text-[10px] tracking-[0.2em] font-mono text-[#171515]/70 uppercase hidden xl:inline">
+          {/* DESKTOP RIGHT: Tagline & Profile Trigger */}
+          <div className="hidden md:flex items-center gap-5">
+            <span className="text-[10px] tracking-[0.2em] font-mono text-[#999999] uppercase hidden xl:inline">
               BUILD // LEARN // GROW
             </span>
-            <button
-              onClick={onOpenProfile}
-              title="Sai Varshith profile card"
-              data-cursor="hover"
-              className="w-7 h-7 rounded-full bg-[#171515] hover:bg-[#C1121F] flex items-center justify-center border border-[#171515] transition-colors cursor-pointer group"
-            >
-              <span className="material-symbols-outlined text-[#FFF6E8] group-hover:scale-110 transition-transform text-[16px]">
-                person
-              </span>
-            </button>
-          </div>
-
-          {/* MOBILE TRIGGER */}
-          <div className="flex md:hidden items-center gap-3">
             {onOpenProfile && (
               <button
                 onClick={onOpenProfile}
-                className="w-7 h-7 rounded-full bg-[#171515] flex items-center justify-center border border-[#171515] text-[#FFF6E8]"
+                title="Open profile card"
+                aria-label="Open profile card"
+                data-cursor="hover"
+                className="w-8 h-8 bg-[#111111] border border-[#262626] hover:bg-[#CCFF00] hover:border-[#CCFF00] text-[#F5F5F5] hover:text-[#080808] flex items-center justify-center transition-colors duration-200 cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[16px]">person</span>
+                <User className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {/* MOBILE CONTROLS */}
+          <div className="flex md:hidden items-center gap-2.5">
+            {onOpenProfile && (
+              <button
+                onClick={onOpenProfile}
+                aria-label="Open profile card"
+                className="w-8 h-8 bg-[#111111] border border-[#262626] text-[#F5F5F5] hover:border-[#CCFF00] flex items-center justify-center cursor-pointer"
+              >
+                <User className="w-4 h-4" />
               </button>
             )}
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="font-syne text-[10px] tracking-[0.25em] uppercase font-bold text-[#171515] hover:text-[#C1121F] py-1 px-2.5 border border-[#171515]/20 rounded-xs cursor-pointer"
+              className="font-mono text-[10px] tracking-[0.22em] uppercase font-bold text-[#F5F5F5] hover:text-[#080808] hover:bg-[#CCFF00] hover:border-[#CCFF00] h-8 px-3 border border-[#262626] bg-[#111111] transition-colors cursor-pointer"
               aria-label="Open navigation menu"
             >
-              MENU ↵
+              MENU
             </button>
           </div>
-
         </div>
       </header>
 
-      {/* FULL-SCREEN EDITORIAL MOBILE OVERLAY */}
+      {/* FULL-SCREEN MOBILE NAVIGATION OVERLAY */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 bg-[#FFF6E8] text-[#171515] flex flex-col justify-between p-6 sm:p-10 animate-in fade-in duration-300">
-          {/* Header Bar */}
-          <div className="flex items-center justify-between border-b border-[#171515]/15 pb-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation"
+          className="fixed inset-0 z-50 bg-[#080808] text-[#F5F5F5] flex flex-col justify-between p-6 sm:p-10 animate-panel-in"
+        >
+          {/* Top Bar */}
+          <div className="flex items-center justify-between border-b border-[#262626] pb-4">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-[#171515] flex items-center justify-center">
-                <span className="font-cinzel text-xs font-bold text-[#FFF6E8]">SV</span>
+              <div className="w-8 h-8 bg-[#CCFF00] flex items-center justify-center">
+                <span className="font-syne text-xs font-extrabold text-[#080808]">SV</span>
               </div>
-              <span className="font-syne text-xs tracking-[0.25em] text-[#C1121F] font-bold">
+              <span className="font-mono text-[11px] tracking-[0.25em] text-[#999999] uppercase">
                 NAVIGATION
               </span>
             </div>
 
             <button
               onClick={() => setMobileMenuOpen(false)}
-              className="font-mono text-xs tracking-widest text-[#171515] hover:text-[#C1121F] uppercase font-bold p-2 cursor-pointer"
+              aria-label="Close navigation menu"
+              className="flex items-center gap-2 font-mono text-xs tracking-widest text-[#F5F5F5] hover:text-[#CCFF00] uppercase p-2 cursor-pointer"
             >
-              CLOSE [✕]
+              <span>CLOSE</span>
+              <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Mobile Links */}
-          <div className="flex flex-col space-y-6 my-auto py-8">
-            {navItems.map((item, idx) => {
+          <nav className="flex flex-col my-auto py-6 divide-y divide-[#262626] border-y border-[#262626]">
+            {NAV_ITEMS.map((item) => {
               const isActive = currentSection === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => handleNavClick(item.id)}
-                  className="group text-left flex items-baseline justify-between border-b border-[#171515]/10 pb-4 cursor-pointer"
+                  className="group text-left flex items-center justify-between py-4 cursor-pointer"
                 >
-                  <span className="font-mono text-xs text-[#C1121F] font-bold">0{idx + 1}</span>
-                  <span
-                    className={`font-cinzel text-3xl sm:text-4xl font-bold tracking-tight uppercase transition-all ${
-                      isActive ? 'text-[#C1121F] translate-x-2' : 'text-[#171515] group-hover:text-[#C1121F]'
+                  <div className="flex items-baseline gap-4">
+                    <span className="font-mono text-xs text-[#CCFF00] font-semibold">
+                      {item.index}
+                    </span>
+                    <span
+                      className={`font-syne text-2xl sm:text-3xl font-extrabold tracking-tight uppercase transition-transform duration-200 ${
+                        isActive
+                          ? 'text-[#CCFF00] translate-x-2'
+                          : 'text-[#F5F5F5] group-hover:text-[#CCFF00] group-hover:translate-x-1'
+                      }`}
+                    >
+                      {item.label}
+                    </span>
+                  </div>
+                  <ArrowUpRight
+                    className={`w-5 h-5 transition-colors ${
+                      isActive ? 'text-[#CCFF00]' : 'text-[#999999] group-hover:text-[#CCFF00]'
                     }`}
-                  >
-                    {item.label}
-                  </span>
-                  <span className="font-syne text-xs text-[#A9C6EA] font-bold">→</span>
+                  />
                 </button>
               );
             })}
-          </div>
+          </nav>
 
           {/* Footer note */}
-          <div className="border-t border-[#171515]/15 pt-4 flex items-center justify-between font-mono text-[10px] text-[#171515]/70">
+          <div className="pt-4 flex items-center justify-between font-mono text-[10px] tracking-[0.2em] text-[#999999] uppercase">
             <span>SAI VARSHITH · 2026</span>
-            <span className="text-[#C1121F]">BUILD // LEARN // GROW</span>
+            <span className="text-[#CCFF00]">BUILD // LEARN // GROW</span>
           </div>
         </div>
       )}
