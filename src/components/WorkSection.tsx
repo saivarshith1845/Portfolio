@@ -19,6 +19,8 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onSelectProject }) => 
 
   const studyflowRef = useRef<HTMLDivElement>(null);
   const timepilotRef = useRef<HTMLDivElement>(null);
+  const studyflowImgRef = useRef<HTMLImageElement>(null);
+  const timepilotImgRef = useRef<HTMLImageElement>(null);
 
   const studyflowProject = PROJECTS.find((p) => p.id === 'studyflow');
   const timePilotProject = PROJECTS.find((p) => p.id === 'time-pilot');
@@ -125,6 +127,41 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onSelectProject }) => 
     }
   };
 
+  // Subtle GPU image parallax inside preview frame (desktop only)
+  const handlePreviewMove = (
+    e: React.MouseEvent<HTMLDivElement>,
+    imgRef: React.RefObject<HTMLImageElement | null>
+  ) => {
+    if (!imgRef.current) return;
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const normX = (e.clientX - rect.left) / rect.width - 0.5;
+    const normY = (e.clientY - rect.top) / rect.height - 0.5;
+
+    gsap.to(imgRef.current, {
+      x: normX * -12,
+      y: normY * -12,
+      scale: 1.05,
+      duration: 0.45,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    });
+  };
+
+  const handlePreviewLeave = (imgRef: React.RefObject<HTMLImageElement | null>) => {
+    if (!imgRef.current) return;
+    gsap.to(imgRef.current, {
+      x: 0,
+      y: 0,
+      scale: 1,
+      duration: 0.55,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    });
+  };
+
   return (
     <section
       id="projects"
@@ -183,7 +220,7 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onSelectProject }) => 
         {/* Index Divider */}
         <div className="w-full my-14 sm:my-20 border-t border-[#262626] pt-4 flex items-center justify-between text-[10px] font-mono tracking-[0.22em] text-[#999999] uppercase">
           <span>CASE STUDIES INDEX</span>
-          <span className="text-[#CCFF00]">CLICK TO INSPECT</span>
+          <span className="text-[#CCFF00]">SELECT PROJECT TO INSPECT</span>
         </div>
 
         {/* PROJECT SHOWCASES */}
@@ -194,8 +231,10 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onSelectProject }) => 
           <article
             ref={studyflowRef}
             onClick={() => openProject(studyflowProject)}
-            data-cursor="hover"
-            className="group relative w-full bg-[#080808] border border-[#262626] hover:border-[#CCFF00] transition-colors duration-300 cursor-pointer"
+            onMouseMove={(e) => handlePreviewMove(e, studyflowImgRef)}
+            onMouseLeave={() => handlePreviewLeave(studyflowImgRef)}
+            data-cursor="project"
+            className="group relative w-full bg-[#080808]/95 border border-[#262626] hover:border-[#CCFF00] transition-colors duration-300 cursor-pointer"
           >
             {/* Top Bar */}
             <div className="flex flex-wrap items-center justify-between gap-4 px-6 sm:px-8 py-4 border-b border-[#262626]">
@@ -238,10 +277,11 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onSelectProject }) => 
               {/* Mockup Preview Frame */}
               <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-[#262626] bg-[#0B0B0B] overflow-hidden relative min-h-[240px] sm:min-h-[300px]">
                 <img
+                  ref={studyflowImgRef}
                   src="/studyflow_mockup.jpg"
                   alt="StudyFlow interface preview"
                   loading="lazy"
-                  className="w-full h-full object-cover object-center opacity-85 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-500 ease-out"
+                  className="w-full h-full object-cover object-center opacity-85 group-hover:opacity-100 transition-opacity duration-500 will-change-transform"
                 />
               </div>
             </div>
@@ -249,7 +289,7 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onSelectProject }) => 
             {/* Bottom Metadata Strip */}
             <div className="px-6 sm:px-8 py-4 border-t border-[#262626] flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] text-[#999999] uppercase">
               <span>AI &nbsp;/&nbsp; STUDENT PRODUCTIVITY &nbsp;/&nbsp; WEB APPLICATION</span>
-              <span className="text-[#CCFF00]">01 // FLAGSHIP</span>
+              <span className="text-[#CCFF00]">CASE STUDY 01</span>
             </div>
           </article>
 
@@ -259,8 +299,10 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onSelectProject }) => 
           <article
             ref={timepilotRef}
             onClick={() => openProject(timePilotProject)}
-            data-cursor="hover"
-            className="group relative w-full bg-[#080808] border border-[#262626] hover:border-[#CCFF00] transition-colors duration-300 cursor-pointer"
+            onMouseMove={(e) => handlePreviewMove(e, timepilotImgRef)}
+            onMouseLeave={() => handlePreviewLeave(timepilotImgRef)}
+            data-cursor="project"
+            className="group relative w-full bg-[#080808]/95 border border-[#262626] hover:border-[#CCFF00] transition-colors duration-300 cursor-pointer"
           >
             {/* Top Bar */}
             <div className="flex flex-wrap items-center justify-between gap-4 px-6 sm:px-8 py-4 border-b border-[#262626]">
@@ -291,10 +333,11 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onSelectProject }) => 
               {/* Mockup Preview Frame (Left on Desktop) */}
               <div className="lg:col-span-5 order-2 lg:order-1 border-t lg:border-t-0 lg:border-r border-[#262626] bg-[#0B0B0B] overflow-hidden relative min-h-[240px] sm:min-h-[300px]">
                 <img
+                  ref={timepilotImgRef}
                   src="/timepilot_mockup.jpg"
                   alt="Time Pilot Aid interface preview"
                   loading="lazy"
-                  className="w-full h-full object-cover object-center opacity-85 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-500 ease-out"
+                  className="w-full h-full object-cover object-center opacity-85 group-hover:opacity-100 transition-opacity duration-500 will-change-transform"
                 />
               </div>
 
@@ -313,7 +356,7 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onSelectProject }) => 
             {/* Bottom Metadata Strip */}
             <div className="px-6 sm:px-8 py-4 border-t border-[#262626] flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] text-[#999999] uppercase">
               <span>EMERGENCY ASSISTANCE &nbsp;/&nbsp; WEB APPLICATION &nbsp;/&nbsp; BLOOD DONOR DISCOVERY</span>
-              <span className="text-[#CCFF00]">02 // RESPONSE</span>
+              <span className="text-[#CCFF00]">CASE STUDY 02</span>
             </div>
           </article>
         </div>

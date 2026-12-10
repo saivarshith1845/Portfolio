@@ -1,7 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Copy, Check } from 'lucide-react';
 
 export const ContactSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -12,6 +12,8 @@ export const ContactSection: React.FC = () => {
   const line3Ref = useRef<HTMLHeadingElement>(null);
   const contactRowRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
+
+  const [copiedEmail, setCopiedEmail] = useState(false);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -59,24 +61,37 @@ export const ContactSection: React.FC = () => {
     return () => ctx.revert();
   }, []);
 
+  const emailAddress = 'tannerusaivarshith55@gmail.com';
+
+  const handleCopyEmail = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    navigator.clipboard?.writeText(emailAddress);
+    setCopiedEmail(true);
+    setTimeout(() => setCopiedEmail(false), 2000);
+  };
+
   const links = [
     {
       label: 'EMAIL',
-      value: 'tannerusaivarshith55@gmail.com',
-      href: 'mailto:tannerusaivarshith55@gmail.com',
+      value: emailAddress,
+      href: `mailto:${emailAddress}`,
       external: false,
+      copyable: true,
     },
     {
       label: 'GITHUB',
       value: 'github.com/saivarshith1845',
       href: 'https://github.com/saivarshith1845',
       external: true,
+      copyable: false,
     },
     {
       label: 'LINKEDIN',
       value: 'linkedin.com/in/sai-varshith-5282413b5',
       href: 'https://www.linkedin.com/in/sai-varshith-5282413b5',
       external: true,
+      copyable: false,
     },
   ];
 
@@ -147,11 +162,33 @@ export const ContactSection: React.FC = () => {
               target={item.external ? '_blank' : undefined}
               rel={item.external ? 'noopener noreferrer' : undefined}
               data-cursor="hover"
-              className="group bg-[#080808] hover:bg-[#141414] p-6 sm:p-7 flex flex-col justify-between space-y-4 transition-colors duration-200"
+              className="group bg-[#080808]/95 hover:bg-[#141414] p-6 sm:p-7 flex flex-col justify-between space-y-4 transition-colors duration-200"
             >
               <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.24em] text-[#CCFF00] uppercase">
                 <span>{item.label}</span>
-                <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <div className="flex items-center gap-2">
+                  {item.copyable && (
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      aria-label="Copy email address"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 border border-[#262626] hover:border-[#CCFF00] text-[9px] text-[#999999] hover:text-[#CCFF00] transition-colors cursor-pointer"
+                    >
+                      {copiedEmail ? (
+                        <>
+                          <Check className="w-3 h-3 text-[#CCFF00]" />
+                          <span className="text-[#CCFF00]">COPIED</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3 h-3" />
+                          <span>COPY</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                  <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </div>
               </div>
 
               <span className="font-sans text-sm sm:text-base text-[#F5F5F5] group-hover:text-[#CCFF00] transition-colors truncate font-medium">

@@ -1,16 +1,39 @@
 import React, { useEffect } from 'react';
-import { X, Code2, ArrowUpRight } from 'lucide-react';
+import { X, Code2, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Project } from '../types';
+import { PROJECTS } from '../data/portfolioData';
 
 interface ProjectModalProps {
   project: Project | null;
+  onSelectProject?: (project: Project) => void;
   onClose: () => void;
 }
 
-export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
+export const ProjectModal: React.FC<ProjectModalProps> = ({
+  project,
+  onSelectProject,
+  onClose,
+}) => {
+  const currentIndex = project ? PROJECTS.findIndex((p) => p.id === project.id) : -1;
+  const hasMultiple = PROJECTS.length > 1 && currentIndex !== -1 && Boolean(onSelectProject);
+
+  const goPrev = () => {
+    if (!hasMultiple || !onSelectProject) return;
+    const prevIdx = (currentIndex - 1 + PROJECTS.length) % PROJECTS.length;
+    onSelectProject(PROJECTS[prevIdx]);
+  };
+
+  const goNext = () => {
+    if (!hasMultiple || !onSelectProject) return;
+    const nextIdx = (currentIndex + 1) % PROJECTS.length;
+    onSelectProject(PROJECTS[nextIdx]);
+  };
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowLeft') goPrev();
+      if (e.key === 'ArrowRight') goNext();
     };
     if (project) {
       document.body.style.overflow = 'hidden';
@@ -20,7 +43,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [project, onClose]);
+  }, [project, currentIndex]);
 
   if (!project) return null;
 
@@ -119,36 +142,64 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
           </div>
         </div>
 
-        {/* Actions */}
-        <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-[#262626]">
-          <button
-            onClick={onClose}
-            className="px-4 py-2.5 text-xs font-mono text-[#999999] hover:text-[#F5F5F5] transition-colors uppercase cursor-pointer"
-          >
-            Close
-          </button>
-          {project.githubUrl && (
-            <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-4 py-2.5 border border-[#262626] hover:border-[#CCFF00] text-xs font-syne font-bold text-[#F5F5F5] hover:text-[#CCFF00] transition-colors flex items-center gap-2 uppercase"
-            >
-              <Code2 className="w-3.5 h-3.5" />
-              <span>GitHub</span>
-            </a>
+        {/* Footer Actions + Prev/Next Case Study Switcher */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#262626]">
+          {hasMultiple ? (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Previous project"
+                className="p-2 border border-[#262626] hover:border-[#CCFF00] text-[#999999] hover:text-[#CCFF00] transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <span className="font-mono text-[10px] text-[#999999] tracking-[0.2em] px-1">
+                0{currentIndex + 1} / 0{PROJECTS.length}
+              </span>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Next project"
+                className="p-2 border border-[#262626] hover:border-[#CCFF00] text-[#999999] hover:text-[#CCFF00] transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <span />
           )}
-          {hasLiveUrl && (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-5 py-2.5 bg-[#CCFF00] hover:bg-[#F5F5F5] text-[#080808] font-syne text-xs font-extrabold tracking-wider transition-colors flex items-center gap-1.5 uppercase"
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={onClose}
+              className="px-4 py-2.5 text-xs font-mono text-[#999999] hover:text-[#F5F5F5] transition-colors uppercase cursor-pointer"
             >
-              <span>Open Live</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-          )}
+              Close
+            </button>
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2.5 border border-[#262626] hover:border-[#CCFF00] text-xs font-syne font-bold text-[#F5F5F5] hover:text-[#CCFF00] transition-colors flex items-center gap-2 uppercase"
+              >
+                <Code2 className="w-3.5 h-3.5" />
+                <span>GitHub</span>
+              </a>
+            )}
+            {hasLiveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-5 py-2.5 bg-[#CCFF00] hover:bg-[#F5F5F5] text-[#080808] font-syne text-xs font-extrabold tracking-wider transition-colors flex items-center gap-1.5 uppercase"
+              >
+                <span>Open Live</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </div>

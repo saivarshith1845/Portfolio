@@ -1,11 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 
+type CursorMode = 'default' | 'interactive' | 'portrait' | 'accent' | 'project';
+
 export const CustomCursor: React.FC = () => {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLDivElement>(null);
 
-  const [hoverState, setHoverState] = useState<'default' | 'interactive' | 'portrait' | 'accent'>('default');
+  const [hoverState, setHoverState] = useState<CursorMode>('default');
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -14,13 +17,17 @@ export const CustomCursor: React.FC = () => {
 
     const dot = dotRef.current;
     const ring = ringRef.current;
-    if (!dot || !ring) return;
+    const label = labelRef.current;
+    if (!dot || !ring || !label) return;
 
     const xDotTo = gsap.quickTo(dot, 'x', { duration: 0.08, ease: 'power3.out' });
     const yDotTo = gsap.quickTo(dot, 'y', { duration: 0.08, ease: 'power3.out' });
 
     const xRingTo = gsap.quickTo(ring, 'x', { duration: 0.22, ease: 'power3.out' });
     const yRingTo = gsap.quickTo(ring, 'y', { duration: 0.22, ease: 'power3.out' });
+
+    const xLabelTo = gsap.quickTo(label, 'x', { duration: 0.2, ease: 'power3.out' });
+    const yLabelTo = gsap.quickTo(label, 'y', { duration: 0.2, ease: 'power3.out' });
 
     let visibleFlag = false;
 
@@ -34,13 +41,17 @@ export const CustomCursor: React.FC = () => {
       yDotTo(e.clientY);
       xRingTo(e.clientX);
       yRingTo(e.clientY);
+      xLabelTo(e.clientX);
+      yLabelTo(e.clientY);
     };
 
     const handleMouseOver = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
 
-      if (target.closest('[data-cursor="portrait"], #portrait-card')) {
+      if (target.closest('[data-cursor="project"]')) {
+        setHoverState('project');
+      } else if (target.closest('[data-cursor="portrait"], #portrait-card')) {
         setHoverState('portrait');
       } else if (target.closest('[data-cursor="accent"]')) {
         setHoverState('accent');
@@ -81,6 +92,7 @@ export const CustomCursor: React.FC = () => {
   }
 
   const isExpanded = hoverState !== 'default';
+  const isProject = hoverState === 'project';
 
   return (
     <div
@@ -92,19 +104,33 @@ export const CustomCursor: React.FC = () => {
       {/* Precision Outer Ring */}
       <div
         ref={ringRef}
-        className="fixed top-0 left-0 w-7 h-7 -ml-3.5 -mt-3.5 rounded-full border pointer-events-none transition-[transform,border-color,background-color] duration-200 ease-out"
+        className="fixed top-0 left-0 w-7 h-7 -ml-3.5 -mt-3.5 rounded-full border pointer-events-none transition-[transform,border-color,background-color,opacity] duration-200 ease-out"
         style={{
-          transform: `scale(${hoverState === 'portrait' ? 1.8 : isExpanded ? 1.5 : 1})`,
+          transform: `scale(${hoverState === 'portrait' ? 1.85 : isExpanded ? 1.5 : 1})`,
+          opacity: isProject ? 0 : 1,
           borderColor: isExpanded ? '#CCFF00' : 'rgba(245, 245, 245, 0.35)',
           backgroundColor: hoverState === 'portrait' ? 'rgba(204, 255, 0, 0.08)' : 'transparent',
         }}
       />
 
+      {/* Contextual Project Inspection Pill */}
+      <div
+        ref={labelRef}
+        className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 px-3 py-1 bg-[#CCFF00] text-[#080808] font-mono text-[10px] font-bold tracking-[0.18em] uppercase pointer-events-none transition-[transform,opacity] duration-200 ease-out whitespace-nowrap"
+        style={{
+          opacity: isProject ? 1 : 0,
+          transform: `translate(-50%, -50%) scale(${isProject ? 1 : 0.75})`,
+        }}
+      >
+        VIEW ↗
+      </div>
+
       {/* Core Dot */}
       <div
         ref={dotRef}
-        className="fixed top-0 left-0 w-1.5 h-1.5 -ml-[3px] -mt-[3px] bg-[#CCFF00] rounded-full pointer-events-none transition-transform duration-150 ease-out"
+        className="fixed top-0 left-0 w-1.5 h-1.5 -ml-[3px] -mt-[3px] bg-[#CCFF00] rounded-full pointer-events-none transition-[transform,opacity] duration-150 ease-out"
         style={{
+          opacity: isProject ? 0 : 1,
           transform: `scale(${isExpanded ? 1.35 : 1})`,
         }}
       />

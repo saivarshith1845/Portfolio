@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { User, X, ArrowUpRight } from 'lucide-react';
 
 export type NavSection = 'home' | 'about' | 'skills' | 'projects' | 'journey' | 'contact';
@@ -25,16 +25,27 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [currentSection, setCurrentSection] = useState<NavSection>(activeSection);
+  const progressBarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
+      // GPU-composited scroll progress rail without React re-renders
+      if (progressBarRef.current) {
+        const maxScroll = Math.max(
+          1,
+          document.documentElement.scrollHeight - window.innerHeight
+        );
+        const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        progressBarRef.current.style.transform = `scaleX(${progress})`;
+      }
+
       const triggerLine = window.innerHeight * 0.35;
       for (let i = NAV_ITEMS.length - 1; i >= 0; i--) {
         const el = document.getElementById(NAV_ITEMS[i].id);
         if (el) {
           const rect = el.getBoundingClientRect();
           if (rect.top <= triggerLine) {
-            setCurrentSection(NAV_ITEMS[i].id);
+            setCurrentSection((prev) => (prev === NAV_ITEMS[i].id ? prev : NAV_ITEMS[i].id));
             break;
           }
         }
@@ -59,6 +70,8 @@ export const Header: React.FC<HeaderProps> = ({
       }
     }
   };
+
+  const activeIndex = NAV_ITEMS.find((item) => item.id === currentSection)?.index ?? '01';
 
   return (
     <>
@@ -107,10 +120,10 @@ export const Header: React.FC<HeaderProps> = ({
             })}
           </nav>
 
-          {/* DESKTOP RIGHT: Tagline & Profile Trigger */}
+          {/* DESKTOP RIGHT: Section Counter & Profile Trigger */}
           <div className="hidden md:flex items-center gap-5">
-            <span className="text-[10px] tracking-[0.2em] font-mono text-[#999999] uppercase hidden xl:inline">
-              BUILD // LEARN // GROW
+            <span className="text-[10px] tracking-[0.2em] font-mono text-[#999999] uppercase hidden lg:inline tabular-nums">
+              <span className="text-[#CCFF00]">{activeIndex}</span> / 06
             </span>
             {onOpenProfile && (
               <button
@@ -144,6 +157,15 @@ export const Header: React.FC<HeaderProps> = ({
               MENU
             </button>
           </div>
+        </div>
+
+        {/* Razor-thin GPU Scroll Progress Hairline */}
+        <div className="absolute bottom-0 left-0 right-0 h-[1.5px] pointer-events-none overflow-hidden">
+          <div
+            ref={progressBarRef}
+            className="w-full h-full bg-[#CCFF00] origin-left will-change-transform"
+            style={{ transform: 'scaleX(0)' }}
+          />
         </div>
       </header>
 

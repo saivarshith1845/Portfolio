@@ -106,6 +106,7 @@ export default function App() {
       {/* Project Detail Modal */}
       <ProjectModal
         project={selectedProject}
+        onSelectProject={setSelectedProject}
         onClose={() => setSelectedProject(null)}
       />
 
