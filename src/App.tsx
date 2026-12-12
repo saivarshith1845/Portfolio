@@ -120,6 +120,7 @@ export default function App() {
         <Hero
           isIntroComplete={introCompleted}
           onExplore={() => scrollToSection('about')}
+          onViewWork={() => scrollToSection('projects')}
           onReplayIntro={() => setIntroCompleted(false)}
         />
         <IdentitySection />

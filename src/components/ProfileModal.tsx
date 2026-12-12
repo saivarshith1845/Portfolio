@@ -29,6 +29,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, onC
       role="dialog"
       aria-modal="true"
       aria-label="Sai Varshith profile"
+      data-lenis-prevent
       className="fixed inset-0 bg-[#080808]/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
       onClick={onClose}
     >

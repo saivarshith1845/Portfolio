@@ -83,7 +83,8 @@ export const AmbientCanvas: React.FC = () => {
     const Z_FAR = 920;
 
     const initParticles = () => {
-      const count = isTouch ? 24 : 52;
+      const compact = isTouch || width < 768;
+      const count = compact ? 14 : 46;
       particles = Array.from({ length: count }, (_, idx) => ({
         x: (Math.random() - 0.5) * 1800,
         y: (Math.random() - 0.5) * 1200,
@@ -190,11 +191,14 @@ export const AmbientCanvas: React.FC = () => {
       const sinY = Math.sin(cam.rotY);
 
       // 1. Subtle 3D Layered Fluid Waves (low-contrast depth bands)
-      const waveRows = [
-        { yRatio: 0.36, amp: 42, freq: 1.1, speed: 0.14, phase: 0.4, alpha: 0.014, isLime: false },
-        { yRatio: 0.62, amp: 52, freq: 0.9, speed: 0.11, phase: 2.2, alpha: 0.011, isLime: true },
-      ];
-      const waveSegs = isTouch ? 12 : 20;
+      const compact = isTouch || width < 768;
+      const waveRows = compact
+        ? [{ yRatio: 0.52, amp: 36, freq: 1.0, speed: 0.12, phase: 0.4, alpha: 0.012, isLime: false }]
+        : [
+            { yRatio: 0.36, amp: 42, freq: 1.1, speed: 0.14, phase: 0.4, alpha: 0.014, isLime: false },
+            { yRatio: 0.62, amp: 52, freq: 0.9, speed: 0.11, phase: 2.2, alpha: 0.011, isLime: true },
+          ];
+      const waveSegs = compact ? 10 : 20;
       waveRows.forEach((fw) => {
         const baseY = height * fw.yRatio - ((scrollY * 0.025) % (height * 0.16));
         ctx.beginPath();
@@ -225,8 +229,8 @@ export const AmbientCanvas: React.FC = () => {
       }
 
       // 3. 3D Perspective Topographic Lattice & Moving Contours
-      const rows = isTouch ? 6 : 8;
-      const cols = isTouch ? 16 : 26;
+      const rows = compact ? 4 : 8;
+      const cols = compact ? 14 : 26;
       const gridWidth3D = Math.max(width * 1.45, 1400);
       const gridDepth3D = 640;
 
@@ -291,8 +295,8 @@ export const AmbientCanvas: React.FC = () => {
         ctx.stroke();
       }
 
-      // Subtle 3D cross-rib meridians (connect depth planes minimally)
-      if (!isTouch) {
+      // Subtle 3D cross-rib meridians (desktop only)
+      if (!compact) {
         const meridianCols = [0.16, 0.38, 0.62, 0.84];
         meridianCols.forEach((cNorm) => {
           ctx.beginPath();
@@ -320,7 +324,8 @@ export const AmbientCanvas: React.FC = () => {
       }
 
       // 4. Organic Flowing Light Trails at Distinct Depth Planes
-      trails.forEach((trail, idx) => {
+      const activeTrails = compact ? trails.slice(0, 2) : trails;
+      activeTrails.forEach((trail, idx) => {
         if (animate) {
           const velocityFactor = 1 + Math.min(Math.abs(scrollVelocity) * 0.03, 0.9);
           trail.progress += trail.speed * velocityFactor;

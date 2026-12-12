@@ -6,11 +6,12 @@ import { useTilt3D } from '../hooks/useTilt3D';
 export const IdentitySection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const leftColRef = useRef<HTMLDivElement>(null);
+  const portraitImgRef = useRef<HTMLImageElement>(null);
   const rightColRef = useRef<HTMLDivElement>(null);
   const educationRef = useRef<HTMLDivElement>(null);
 
   const { ref: portraitTiltRef, sheenRef: portraitSheenRef } = useTilt3D<HTMLDivElement>({
-    maxTiltDeg: 5.5,
+    maxTiltDeg: 5,
     perspective: 1100,
     scale: 1.01,
   });
@@ -31,11 +32,27 @@ export const IdentitySection: React.FC = () => {
       if (leftColRef.current) {
         tl.fromTo(
           leftColRef.current,
-          { opacity: 0, y: 36 },
-          { opacity: 1, y: 0, duration: 0.85, ease: 'power3.out' },
+          { opacity: 0, y: 36, clipPath: 'inset(8% 0% 0% 0%)' },
+          {
+            opacity: 1,
+            y: 0,
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: 0.95,
+            ease: 'power3.out',
+          },
           0.05
         );
       }
+
+      if (portraitImgRef.current) {
+        tl.fromTo(
+          portraitImgRef.current,
+          { scale: 1.09 },
+          { scale: 1, duration: 1.15, ease: 'power3.out' },
+          0.05
+        );
+      }
+
       if (rightColRef.current) {
         tl.fromTo(
           rightColRef.current,
@@ -44,10 +61,11 @@ export const IdentitySection: React.FC = () => {
           0.18
         );
       }
+
       if (educationRef.current) {
         tl.fromTo(
           educationRef.current,
-          { opacity: 0, y: 28 },
+          { opacity: 0, y: 24 },
           { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' },
           0.32
         );
@@ -79,7 +97,7 @@ export const IdentitySection: React.FC = () => {
 
         {/* Asymmetrical Magazine Spread */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          {/* LEFT: 3D Interactive Editorial Portrait (5 Columns) */}
+          {/* LEFT: 2.5D Editorial Portrait (5 Columns) */}
           <div ref={leftColRef} className="lg:col-span-5 flex justify-center lg:justify-start">
             <div
               ref={portraitTiltRef}
@@ -94,10 +112,11 @@ export const IdentitySection: React.FC = () => {
                 className="relative aspect-[4/5] w-full overflow-hidden border border-[#262626] hover:border-[#CCFF00] bg-[#080808] group transition-colors duration-300 [transform-style:preserve-3d]"
               >
                 <img
+                  ref={portraitImgRef}
                   src="/images/sai-varshith.jpg"
                   alt="Sai Varshith Editorial Portrait"
                   loading="eager"
-                  className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-700 ease-out"
+                  className="w-full h-full object-cover object-top will-change-transform"
                 />
 
                 {/* Subtle 3D Specular Sheen */}
@@ -120,7 +139,7 @@ export const IdentitySection: React.FC = () => {
             </div>
           </div>
 
-          {/* RIGHT: Bio & Education (7 Columns) */}
+          {/* RIGHT: Editorial Bio & Integrated Education (7 Columns) */}
           <div className="lg:col-span-7 flex flex-col space-y-12 lg:pl-4">
             {/* ABOUT ME */}
             <div ref={rightColRef} className="space-y-6">
@@ -151,32 +170,30 @@ export const IdentitySection: React.FC = () => {
               </div>
             </div>
 
-            {/* EDUCATION */}
+            {/* EDUCATION (Integrated editorial typography — no boxed card) */}
             <div ref={educationRef} className="space-y-5 pt-8 border-t border-[#262626]">
-              <div className="flex items-center gap-3">
-                <span className="w-1.5 h-1.5 bg-[#CCFF00]" />
-                <h2 className="font-mono text-xs tracking-[0.28em] text-[#999999] uppercase">
-                  EDUCATION
-                </h2>
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <span className="w-1.5 h-1.5 bg-[#CCFF00]" />
+                  <h2 className="font-mono text-xs tracking-[0.28em] text-[#999999] uppercase">
+                    EDUCATION
+                  </h2>
+                </div>
+                <span className="font-mono text-[10px] tracking-[0.2em] text-[#CCFF00] uppercase">
+                  ONGOING // 2ND YEAR
+                </span>
               </div>
 
-              <div className="max-w-2xl">
-                <div className="group bg-[#080808]/90 border border-[#262626] hover:border-[#CCFF00] p-5 sm:p-6 transition-colors duration-200">
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <span className="font-mono text-[10px] tracking-[0.2em] text-[#CCFF00] uppercase">
-                      ONGOING // 2ND YEAR
-                    </span>
-                    <span className="font-mono text-[10px] tracking-[0.18em] text-[#999999] uppercase">
-                      DATA SCIENCE
-                    </span>
-                  </div>
-                  <h4 className="font-syne text-lg sm:text-xl font-bold text-[#F5F5F5] group-hover:text-[#CCFF00] transition-colors">
-                    MLR Institute of Technology (MLRIT)
-                  </h4>
-                  <p className="font-sans text-xs sm:text-sm text-[#999999] mt-1">
-                    B.Tech — Computer Science &amp; Engineering (Specialization: Data Science)
-                  </p>
-                </div>
+              <div className="border-l-2 border-[#262626] hover:border-[#CCFF00] transition-colors duration-200 pl-5 sm:pl-6 py-1 space-y-2 max-w-2xl">
+                <h4 className="font-syne text-xl sm:text-2xl font-bold text-[#F5F5F5]">
+                  MLR Institute of Technology (MLRIT)
+                </h4>
+                <p className="font-sans text-sm sm:text-base text-[#999999]">
+                  B.Tech — Computer Science &amp; Engineering
+                </p>
+                <p className="font-mono text-[11px] tracking-[0.18em] text-[#CCFF00] uppercase pt-1">
+                  SPECIALIZATION: DATA SCIENCE
+                </p>
               </div>
             </div>
           </div>

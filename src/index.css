@@ -184,6 +184,33 @@
   transition-timing-function: var(--ease-editorial);
 }
 
+/* Subtle 2.5D Hero orbital geometry rotation */
+@keyframes orbitSlow {
+  from {
+    transform: rotateX(62deg) rotateY(14deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(62deg) rotateY(14deg) rotateZ(360deg);
+  }
+}
+
+@keyframes orbitCounter {
+  from {
+    transform: rotateX(-52deg) rotateY(28deg) rotateZ(360deg);
+  }
+  to {
+    transform: rotateX(-52deg) rotateY(28deg) rotateZ(0deg);
+  }
+}
+
+.hero-orbit-outer {
+  animation: orbitSlow 28s linear infinite;
+}
+
+.hero-orbit-inner {
+  animation: orbitCounter 20s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

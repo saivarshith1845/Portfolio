@@ -150,10 +150,10 @@ export const ContactSection: React.FC = () => {
           </h2>
         </div>
 
-        {/* Contact Grid */}
+        {/* Minimal Hairline Contact Strip (No unnecessary boxes/cards) */}
         <div
           ref={contactRowRef}
-          className="w-full my-10 sm:my-14 grid grid-cols-1 md:grid-cols-3 gap-px bg-[#262626] border border-[#262626]"
+          className="w-full my-10 sm:my-14 border-y border-[#262626] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#262626]"
         >
           {links.map((item) => (
             <a
@@ -162,7 +162,7 @@ export const ContactSection: React.FC = () => {
               target={item.external ? '_blank' : undefined}
               rel={item.external ? 'noopener noreferrer' : undefined}
               data-cursor="hover"
-              className="group bg-[#080808]/95 hover:bg-[#141414] p-6 sm:p-7 flex flex-col justify-between space-y-4 transition-colors duration-200"
+              className="group relative py-6 md:px-6 first:md:pl-0 last:md:pr-0 flex flex-col justify-between space-y-4 transition-colors duration-200"
             >
               <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.24em] text-[#CCFF00] uppercase">
                 <span>{item.label}</span>
@@ -194,14 +194,19 @@ export const ContactSection: React.FC = () => {
               <span className="font-sans text-sm sm:text-base text-[#F5F5F5] group-hover:text-[#CCFF00] transition-colors truncate font-medium">
                 {item.value}
               </span>
+
+              <span
+                aria-hidden="true"
+                className="h-px w-0 group-hover:w-full bg-[#CCFF00] transition-all duration-300"
+              />
             </a>
           ))}
         </div>
 
-        {/* Minimal Footer */}
+        {/* Minimal Editorial Footer */}
         <div
           ref={footerRef}
-          className="w-full pt-6 border-t border-[#262626] flex flex-col sm:flex-row items-center justify-between text-[10px] tracking-[0.24em] text-[#999999] uppercase font-mono gap-3"
+          className="w-full pt-6 flex flex-col sm:flex-row items-center justify-between text-[10px] tracking-[0.24em] text-[#999999] uppercase font-mono gap-3"
         >
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="w-1.5 h-1.5 bg-[#CCFF00]" />

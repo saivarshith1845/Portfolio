@@ -151,9 +151,29 @@ const ProjectPlate: React.FC<ProjectPlateProps> = ({
           </div>
         ) : (
           /* Intentional Editorial 3D Architecture Composition (No empty image slot) */
-          <div className="relative z-10 p-6 sm:p-10 lg:p-12 space-y-10 [transform-style:preserve-3d]">
+          <div className="relative z-10 p-6 sm:p-10 lg:p-12 space-y-10 [transform-style:preserve-3d] overflow-hidden">
+            {/* Subtle Abstract 2.5D Perspective Grid Accent */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 420 180"
+              className={`hidden sm:block absolute top-6 ${
+                alignRight ? 'left-8' : 'right-8'
+              } w-64 lg:w-80 h-auto pointer-events-none opacity-35 group-hover:opacity-65 transition-opacity duration-500 [transform:translateZ(10px)]`}
+              fill="none"
+            >
+              <path d="M 30 150 L 120 30 L 390 30 L 300 150 Z" stroke="#262626" strokeWidth="1" />
+              <path
+                d="M 75 130 L 145 50 L 345 50 L 275 130 Z"
+                stroke="#CCFF00"
+                strokeOpacity="0.28"
+                strokeWidth="0.9"
+              />
+              <line x1="120" y1="30" x2="300" y2="150" stroke="#262626" strokeWidth="0.8" />
+              <line x1="390" y1="30" x2="30" y2="150" stroke="#262626" strokeWidth="0.8" />
+            </svg>
+
             <div
-              className={`flex flex-col ${
+              className={`relative z-10 flex flex-col ${
                 alignRight ? 'lg:items-end lg:text-right' : 'items-start'
               } [transform:translateZ(34px)]`}
             >
@@ -224,7 +244,22 @@ const ProjectPlate: React.FC<ProjectPlateProps> = ({
         {/* Bottom Metadata Strip */}
         <div className="relative z-10 px-6 sm:px-8 py-4 border-t border-[#262626] flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] text-[#999999] uppercase">
           <span>{project.tags.slice(0, 3).join('  /  ')}</span>
-          <span className="text-[#CCFF00]">CASE STUDY {indexLabel}</span>
+          <div className="flex items-center gap-5">
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                data-cursor="hover"
+                className="text-[#F5F5F5] hover:text-[#CCFF00] transition-colors inline-flex items-center gap-1"
+              >
+                <span>GITHUB</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            )}
+            <span className="text-[#CCFF00]">CASE STUDY {indexLabel}</span>
+          </div>
         </div>
       </article>
     </div>
