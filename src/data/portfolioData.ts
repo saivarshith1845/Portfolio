@@ -1,5 +1,9 @@
 import { Project } from '../types';
 
+/**
+ * Add authentic application screenshots by placing images in
+ * `/public/projects/<project-id>/` and setting `imageUrl` (or `screenshots`).
+ */
 export const PROJECTS: Project[] = [
   {
     id: 'studyflow',
@@ -18,7 +22,6 @@ export const PROJECTS: Project[] = [
       'Adaptive quizzes & smart notes',
       'Integrated AI learning assistant',
     ],
-    imageUrl: '/studyflow_mockup.jpg',
     systemStatus: 'ACTIVE DEVELOPMENT',
     categoryLabel: 'AI & Productivity',
     githubUrl: 'https://github.com/saivarshith1845',
@@ -40,7 +43,6 @@ export const PROJECTS: Project[] = [
       'Nearby blood donor discovery',
       'Clean high-contrast response UI',
     ],
-    imageUrl: '/timepilot_mockup.jpg',
     systemStatus: 'PROTOTYPE READY',
     categoryLabel: 'Emergency Systems',
     githubUrl: 'https://github.com/saivarshith1845',

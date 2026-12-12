@@ -1,4 +1,4 @@
-export type NavSection = 'home' | 'about' | 'skills' | 'projects' | 'journey' | 'contact';
+export type NavScreen = 'home' | 'about' | 'skills' | 'projects' | 'journey' | 'contact';
 
 export interface Project {
   id: string;
@@ -13,7 +13,10 @@ export interface Project {
   metrics?: string[];
   githubUrl?: string;
   liveUrl?: string;
+  /** Optional path to an authentic screenshot, e.g. '/projects/studyflow/preview.png' */
   imageUrl?: string;
+  /** Optional list of authentic screenshots under /public/projects/<slug>/ */
+  screenshots?: string[];
   systemStatus?: string;
   categoryLabel?: string;
 }

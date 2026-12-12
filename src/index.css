@@ -75,6 +75,75 @@
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+/* Custom precision cursor active on fine desktop pointers (non-reduced motion) */
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.custom-cursor-active,
+  html.custom-cursor-active body,
+  html.custom-cursor-active a,
+  html.custom-cursor-active button,
+  html.custom-cursor-active [role="button"] {
+    cursor: none;
+  }
+
+  html.custom-cursor-active input,
+  html.custom-cursor-active textarea,
+  html.custom-cursor-active select {
+    cursor: text;
+  }
+}
+
+/* Custom Cursor state transitions (only opacity/scale/color on inner children, never outer translate3d) */
+.cursor-ring-visual {
+  transition: transform 0.2s var(--ease-editorial), border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.cursor-dot-visual {
+  transition: transform 0.16s var(--ease-editorial), opacity 0.16s ease;
+}
+
+.cursor-pill-visual {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.75);
+  transition: transform 0.22s var(--ease-editorial), opacity 0.18s ease;
+}
+
+.custom-cursor-root[data-visible="false"] {
+  opacity: 0;
+}
+
+.custom-cursor-root[data-visible="true"] {
+  opacity: 1;
+}
+
+.custom-cursor-root[data-mode="interactive"] .cursor-ring-visual,
+.custom-cursor-root[data-mode="accent"] .cursor-ring-visual {
+  transform: scale(1.45);
+  border-color: #CCFF00;
+}
+
+.custom-cursor-root[data-mode="portrait"] .cursor-ring-visual {
+  transform: scale(1.85);
+  border-color: #CCFF00;
+  background-color: rgba(204, 255, 0, 0.08);
+}
+
+.custom-cursor-root[data-mode="interactive"] .cursor-dot-visual,
+.custom-cursor-root[data-mode="accent"] .cursor-dot-visual,
+.custom-cursor-root[data-mode="portrait"] .cursor-dot-visual {
+  transform: scale(1.3);
+}
+
+.custom-cursor-root[data-mode="project"] .cursor-ring-visual,
+.custom-cursor-root[data-mode="project"] .cursor-dot-visual {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.custom-cursor-root[data-mode="project"] .cursor-pill-visual {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
 /* Subtle Film Grain Texture (lightweight SVG-free dot matrix) */
 .grain-overlay {
   background-image: radial-gradient(rgba(245, 245, 245, 0.035) 1px, transparent 0);

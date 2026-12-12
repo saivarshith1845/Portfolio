@@ -4,10 +4,232 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
 import { PROJECTS } from '../data/portfolioData';
 import { Project } from '../types';
+import { useTilt3D } from '../hooks/useTilt3D';
 
 interface WorkSectionProps {
   onSelectProject?: (project: Project) => void;
 }
+
+interface ProjectPlateProps {
+  project: Project;
+  indexLabel: string;
+  alignRight?: boolean;
+  serifTitle?: boolean;
+  onSelect: (project: Project) => void;
+}
+
+const ProjectPlate: React.FC<ProjectPlateProps> = ({
+  project,
+  indexLabel,
+  alignRight = false,
+  serifTitle = false,
+  onSelect,
+}) => {
+  const revealRef = useRef<HTMLDivElement>(null);
+  const { ref: tiltRef, sheenRef } = useTilt3D<HTMLElement>({
+    maxTiltDeg: 3.2,
+    perspective: 1300,
+  });
+
+  useEffect(() => {
+    const el = revealRef.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { opacity: 0, y: 36 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.85,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 84%',
+            toggleActions: 'play none none none',
+          },
+        }
+      );
+    }, revealRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const hasScreenshot = Boolean(project.imageUrl);
+
+  return (
+    <div ref={revealRef}>
+      <article
+        ref={tiltRef}
+        onClick={() => onSelect(project)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onSelect(project);
+          }
+        }}
+        tabIndex={0}
+        role="button"
+        aria-label={`Inspect ${project.title} project details`}
+        data-cursor="project"
+        className="group relative w-full bg-[#080808]/95 border border-[#262626] hover:border-[#CCFF00] transition-colors duration-300 cursor-pointer [transform-style:preserve-3d] will-change-transform focus:outline-none focus-visible:border-[#CCFF00]"
+      >
+        {/* Subtle 3D Specular Sheen */}
+        <div
+          ref={sheenRef}
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none opacity-0 z-0"
+        />
+
+        {/* Top Bar */}
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-6 sm:px-8 py-4 border-b border-[#262626]">
+          <div className="flex items-center gap-3 font-mono text-xs">
+            <span className="font-bold text-xs px-2.5 py-1 bg-[#CCFF00] text-[#080808]">
+              {indexLabel}
+            </span>
+            <span className="text-[11px] tracking-[0.22em] text-[#999999] uppercase">
+              FEATURED WORK // {project.badge}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-4">
+            {project.systemStatus && (
+              <span className="hidden sm:inline font-mono text-[10px] tracking-[0.2em] text-[#999999] uppercase border border-[#262626] px-2.5 py-1">
+                {project.systemStatus}
+              </span>
+            )}
+            <span className="flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] uppercase text-[#F5F5F5] group-hover:text-[#CCFF00] transition-colors">
+              <span>VIEW PROJECT</span>
+              <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </span>
+          </div>
+        </div>
+
+        {/* Main 3D Showcase Body */}
+        {hasScreenshot ? (
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 [transform-style:preserve-3d]">
+            <div
+              className={`lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-8 [transform:translateZ(26px)] ${
+                alignRight ? 'lg:order-2 lg:text-right lg:items-end' : ''
+              }`}
+            >
+              <h3
+                className={
+                  serifTitle
+                    ? 'font-serif-italic font-normal italic text-5xl sm:text-7xl xl:text-8xl text-[#CCFF00] group-hover:text-[#F5F5F5] tracking-[-0.02em] leading-[0.88] uppercase transition-colors duration-300'
+                    : 'font-syne text-5xl sm:text-7xl xl:text-8xl font-extrabold text-[#F5F5F5] group-hover:text-[#CCFF00] tracking-[-0.03em] leading-[0.88] uppercase transition-colors duration-300'
+                }
+              >
+                {project.title}
+              </h3>
+
+              <p
+                className={`font-sans text-base sm:text-lg text-[#999999] leading-relaxed max-w-xl border-[#CCFF00] ${
+                  alignRight
+                    ? 'border-l-2 lg:border-l-0 lg:border-r-2 pl-5 lg:pl-0 lg:pr-5'
+                    : 'border-l-2 pl-5'
+                }`}
+              >
+                {project.description}
+              </p>
+            </div>
+
+            <div
+              className={`lg:col-span-5 border-t lg:border-t-0 border-[#262626] bg-[#0B0B0B] overflow-hidden relative min-h-[240px] sm:min-h-[300px] ${
+                alignRight ? 'lg:order-1 lg:border-r' : 'lg:border-l'
+              }`}
+            >
+              <img
+                src={project.imageUrl}
+                alt={`${project.title} application screenshot`}
+                loading="lazy"
+                className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+              />
+            </div>
+          </div>
+        ) : (
+          /* Intentional Editorial 3D Architecture Composition (No empty image slot) */
+          <div className="relative z-10 p-6 sm:p-10 lg:p-12 space-y-10 [transform-style:preserve-3d]">
+            <div
+              className={`flex flex-col ${
+                alignRight ? 'lg:items-end lg:text-right' : 'items-start'
+              } [transform:translateZ(34px)]`}
+            >
+              <h3
+                className={
+                  serifTitle
+                    ? 'font-serif-italic font-normal italic text-5xl sm:text-7xl lg:text-8xl xl:text-[6.5rem] text-[#CCFF00] group-hover:text-[#F5F5F5] tracking-[-0.02em] leading-[0.88] uppercase transition-colors duration-300'
+                    : 'font-syne text-5xl sm:text-7xl lg:text-8xl xl:text-[6.5rem] font-extrabold text-[#F5F5F5] group-hover:text-[#CCFF00] tracking-[-0.03em] leading-[0.88] uppercase transition-colors duration-300'
+                }
+              >
+                {project.title}
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pt-6 border-t border-[#262626] [transform-style:preserve-3d]">
+              {/* Description */}
+              <div
+                className={`lg:col-span-7 [transform:translateZ(20px)] ${
+                  alignRight ? 'lg:order-2' : ''
+                }`}
+              >
+                <p
+                  className={`font-sans text-base sm:text-lg text-[#999999] leading-relaxed max-w-2xl border-[#CCFF00] ${
+                    alignRight
+                      ? 'border-l-2 lg:border-l-0 lg:border-r-2 pl-5 lg:pl-0 lg:pr-5 lg:ml-auto lg:text-right'
+                      : 'border-l-2 pl-5'
+                  }`}
+                >
+                  {project.description}
+                </p>
+              </div>
+
+              {/* Capabilities & Stack */}
+              <div
+                className={`lg:col-span-5 space-y-4 [transform:translateZ(24px)] ${
+                  alignRight ? 'lg:order-1' : ''
+                }`}
+              >
+                {project.metrics && project.metrics.length > 0 && (
+                  <ul className="space-y-2 border-l border-[#262626] pl-4">
+                    {project.metrics.map((metric, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-center gap-2.5 text-xs font-mono text-[#F5F5F5]/85"
+                      >
+                        <span className="w-1.5 h-1.5 bg-[#CCFF00] shrink-0" />
+                        <span>{metric}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {project.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-2.5 py-1 bg-[#111111] border border-[#262626] group-hover:border-[#CCFF00]/40 text-[10px] font-mono tracking-wider uppercase text-[#F5F5F5] transition-colors"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Bottom Metadata Strip */}
+        <div className="relative z-10 px-6 sm:px-8 py-4 border-t border-[#262626] flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] text-[#999999] uppercase">
+          <span>{project.tags.slice(0, 3).join('  /  ')}</span>
+          <span className="text-[#CCFF00]">CASE STUDY {indexLabel}</span>
+        </div>
+      </article>
+    </div>
+  );
+};
 
 export const WorkSection: React.FC<WorkSectionProps> = ({ onSelectProject }) => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -16,11 +238,6 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onSelectProject }) => 
   const wordIdeasRef = useRef<HTMLHeadingElement>(null);
   const wordTakeRef = useRef<HTMLHeadingElement>(null);
   const wordFormRef = useRef<HTMLHeadingElement>(null);
-
-  const studyflowRef = useRef<HTMLDivElement>(null);
-  const timepilotRef = useRef<HTMLDivElement>(null);
-  const studyflowImgRef = useRef<HTMLImageElement>(null);
-  const timepilotImgRef = useRef<HTMLImageElement>(null);
 
   const studyflowProject = PROJECTS.find((p) => p.id === 'studyflow');
   const timePilotProject = PROJECTS.find((p) => p.id === 'time-pilot');
@@ -97,69 +314,13 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onSelectProject }) => 
           }
         );
       }
-
-      [studyflowRef.current, timepilotRef.current].forEach((el) => {
-        if (!el) return;
-        gsap.fromTo(
-          el,
-          { opacity: 0, y: 36 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.85,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 84%',
-              toggleActions: 'play none none none',
-            },
-          }
-        );
-      });
     }, sectionRef);
 
     return () => ctx.revert();
   }, []);
 
-  const openProject = (project?: Project) => {
-    if (project && onSelectProject) {
-      onSelectProject(project);
-    }
-  };
-
-  // Subtle GPU image parallax inside preview frame (desktop only)
-  const handlePreviewMove = (
-    e: React.MouseEvent<HTMLDivElement>,
-    imgRef: React.RefObject<HTMLImageElement | null>
-  ) => {
-    if (!imgRef.current) return;
-    if (window.matchMedia('(pointer: coarse)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const rect = e.currentTarget.getBoundingClientRect();
-    const normX = (e.clientX - rect.left) / rect.width - 0.5;
-    const normY = (e.clientY - rect.top) / rect.height - 0.5;
-
-    gsap.to(imgRef.current, {
-      x: normX * -12,
-      y: normY * -12,
-      scale: 1.05,
-      duration: 0.45,
-      ease: 'power2.out',
-      overwrite: 'auto',
-    });
-  };
-
-  const handlePreviewLeave = (imgRef: React.RefObject<HTMLImageElement | null>) => {
-    if (!imgRef.current) return;
-    gsap.to(imgRef.current, {
-      x: 0,
-      y: 0,
-      scale: 1,
-      duration: 0.55,
-      ease: 'power2.out',
-      overwrite: 'auto',
-    });
+  const handleSelect = (project: Project) => {
+    onSelectProject?.(project);
   };
 
   return (
@@ -225,140 +386,23 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onSelectProject }) => 
 
         {/* PROJECT SHOWCASES */}
         <div className="space-y-12 sm:space-y-16">
-          {/* ============================================================ */}
-          {/* PROJECT 01 — STUDYFLOW                                       */}
-          {/* ============================================================ */}
-          <article
-            ref={studyflowRef}
-            onClick={() => openProject(studyflowProject)}
-            onMouseMove={(e) => handlePreviewMove(e, studyflowImgRef)}
-            onMouseLeave={() => handlePreviewLeave(studyflowImgRef)}
-            data-cursor="project"
-            className="group relative w-full bg-[#080808]/95 border border-[#262626] hover:border-[#CCFF00] transition-colors duration-300 cursor-pointer"
-          >
-            {/* Top Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-4 px-6 sm:px-8 py-4 border-b border-[#262626]">
-              <div className="flex items-center gap-3 font-mono text-xs">
-                <span className="font-bold text-xs px-2.5 py-1 bg-[#CCFF00] text-[#080808]">
-                  01
-                </span>
-                <span className="text-[11px] tracking-[0.22em] text-[#999999] uppercase">
-                  FEATURED WORK // AI &amp; PRODUCTIVITY
-                </span>
-              </div>
+          {studyflowProject && (
+            <ProjectPlate
+              project={studyflowProject}
+              indexLabel="01"
+              onSelect={handleSelect}
+            />
+          )}
 
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  openProject(studyflowProject);
-                }}
-                className="flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] uppercase text-[#F5F5F5] group-hover:text-[#CCFF00] transition-colors cursor-pointer"
-              >
-                <span>VIEW PROJECT</span>
-                <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </button>
-            </div>
-
-            {/* Asymmetric Content Spread */}
-            <div className="grid grid-cols-1 lg:grid-cols-12">
-              <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-8">
-                <h3 className="font-syne text-5xl sm:text-7xl xl:text-8xl font-extrabold text-[#F5F5F5] group-hover:text-[#CCFF00] tracking-[-0.03em] leading-[0.88] uppercase transition-colors duration-300">
-                  STUDYFLOW
-                </h3>
-
-                <p className="font-sans text-base sm:text-lg text-[#999999] leading-relaxed max-w-xl border-l-2 border-[#CCFF00] pl-5">
-                  StudyFlow is an AI-powered student productivity platform that transforms exam
-                  preparation into a personalized daily workflow with intelligent planning, progress
-                  analytics, quizzes, study notes, and an AI learning assistant.
-                </p>
-              </div>
-
-              {/* Mockup Preview Frame */}
-              <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-[#262626] bg-[#0B0B0B] overflow-hidden relative min-h-[240px] sm:min-h-[300px]">
-                <img
-                  ref={studyflowImgRef}
-                  src="/studyflow_mockup.jpg"
-                  alt="StudyFlow interface preview"
-                  loading="lazy"
-                  className="w-full h-full object-cover object-center opacity-85 group-hover:opacity-100 transition-opacity duration-500 will-change-transform"
-                />
-              </div>
-            </div>
-
-            {/* Bottom Metadata Strip */}
-            <div className="px-6 sm:px-8 py-4 border-t border-[#262626] flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] text-[#999999] uppercase">
-              <span>AI &nbsp;/&nbsp; STUDENT PRODUCTIVITY &nbsp;/&nbsp; WEB APPLICATION</span>
-              <span className="text-[#CCFF00]">CASE STUDY 01</span>
-            </div>
-          </article>
-
-          {/* ============================================================ */}
-          {/* PROJECT 02 — TIME PILOT AID                                  */}
-          {/* ============================================================ */}
-          <article
-            ref={timepilotRef}
-            onClick={() => openProject(timePilotProject)}
-            onMouseMove={(e) => handlePreviewMove(e, timepilotImgRef)}
-            onMouseLeave={() => handlePreviewLeave(timepilotImgRef)}
-            data-cursor="project"
-            className="group relative w-full bg-[#080808]/95 border border-[#262626] hover:border-[#CCFF00] transition-colors duration-300 cursor-pointer"
-          >
-            {/* Top Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-4 px-6 sm:px-8 py-4 border-b border-[#262626]">
-              <div className="flex items-center gap-3 font-mono text-xs">
-                <span className="font-bold text-xs px-2.5 py-1 bg-[#CCFF00] text-[#080808]">
-                  02
-                </span>
-                <span className="text-[11px] tracking-[0.22em] text-[#999999] uppercase">
-                  FEATURED WORK // EMERGENCY SYSTEM
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  openProject(timePilotProject);
-                }}
-                className="flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] uppercase text-[#F5F5F5] group-hover:text-[#CCFF00] transition-colors cursor-pointer"
-              >
-                <span>VIEW PROJECT</span>
-                <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </button>
-            </div>
-
-            {/* Reversed Asymmetric Spread */}
-            <div className="grid grid-cols-1 lg:grid-cols-12">
-              {/* Mockup Preview Frame (Left on Desktop) */}
-              <div className="lg:col-span-5 order-2 lg:order-1 border-t lg:border-t-0 lg:border-r border-[#262626] bg-[#0B0B0B] overflow-hidden relative min-h-[240px] sm:min-h-[300px]">
-                <img
-                  ref={timepilotImgRef}
-                  src="/timepilot_mockup.jpg"
-                  alt="Time Pilot Aid interface preview"
-                  loading="lazy"
-                  className="w-full h-full object-cover object-center opacity-85 group-hover:opacity-100 transition-opacity duration-500 will-change-transform"
-                />
-              </div>
-
-              <div className="lg:col-span-7 order-1 lg:order-2 p-6 sm:p-10 flex flex-col justify-between space-y-8 lg:text-right lg:items-end">
-                <h3 className="font-serif-italic font-normal italic text-5xl sm:text-7xl xl:text-8xl text-[#CCFF00] group-hover:text-[#F5F5F5] tracking-[-0.02em] leading-[0.88] uppercase transition-colors duration-300">
-                  TIME PILOT AID
-                </h3>
-
-                <p className="font-sans text-base sm:text-lg text-[#999999] leading-relaxed max-w-xl border-l-2 lg:border-l-0 lg:border-r-2 border-[#CCFF00] pl-5 lg:pl-0 lg:pr-5">
-                  Emergency assistance platform focused on immediate guidance and nearby blood donor
-                  discovery.
-                </p>
-              </div>
-            </div>
-
-            {/* Bottom Metadata Strip */}
-            <div className="px-6 sm:px-8 py-4 border-t border-[#262626] flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] text-[#999999] uppercase">
-              <span>EMERGENCY ASSISTANCE &nbsp;/&nbsp; WEB APPLICATION &nbsp;/&nbsp; BLOOD DONOR DISCOVERY</span>
-              <span className="text-[#CCFF00]">CASE STUDY 02</span>
-            </div>
-          </article>
+          {timePilotProject && (
+            <ProjectPlate
+              project={timePilotProject}
+              indexLabel="02"
+              alignRight
+              serifTitle
+              onSelect={handleSelect}
+            />
+          )}
         </div>
       </div>
     </section>

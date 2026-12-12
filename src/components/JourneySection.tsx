@@ -2,12 +2,17 @@ import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Trophy } from 'lucide-react';
+import { useTilt3D } from '../hooks/useTilt3D';
 
 export const JourneySection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const bgTextRef = useRef<HTMLDivElement>(null);
 
   const entryFinathonRef = useRef<HTMLDivElement>(null);
+  const { ref: finathonTiltRef, sheenRef: finathonSheenRef } = useTilt3D<HTMLElement>({
+    maxTiltDeg: 2.2,
+    perspective: 1400,
+  });
   const entrySihRef = useRef<HTMLDivElement>(null);
   const entry2025Ref = useRef<HTMLDivElement>(null);
   const entry2026Ref = useRef<HTMLDivElement>(null);
@@ -95,15 +100,21 @@ export const JourneySection: React.FC = () => {
           {/* ============================================================ */}
           {/* ENTRY 1: FINATHON (FEATURED ACHIEVEMENT - 3RD PLACE WINNER)  */}
           {/* ============================================================ */}
-          <article
-            ref={entryFinathonRef}
-            className="relative w-full bg-[#111111] border border-[#262626] hover:border-[#CCFF00]/70 transition-colors duration-300"
-          >
-            {/* Top Lime Accent Hairline */}
-            <div className="h-[2px] w-full bg-[#CCFF00]" />
+          <div ref={entryFinathonRef}>
+            <article
+              ref={finathonTiltRef}
+              className="relative w-full bg-[#111111]/95 border border-[#262626] hover:border-[#CCFF00]/70 transition-colors duration-300 [transform-style:preserve-3d] will-change-transform"
+            >
+              <div
+                ref={finathonSheenRef}
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none opacity-0 z-0"
+              />
+              {/* Top Lime Accent Hairline */}
+              <div className="relative z-10 h-[2px] w-full bg-[#CCFF00]" />
 
             {/* Header Row */}
-            <div className="px-6 sm:px-10 py-6 border-b border-[#262626] flex flex-wrap items-center justify-between gap-4">
+            <div className="relative z-10 px-6 sm:px-10 py-6 border-b border-[#262626] flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <span className="w-2 h-2 bg-[#CCFF00]" />
                 <span className="font-mono text-xs tracking-[0.26em] text-[#F5F5F5] uppercase font-semibold">
@@ -118,7 +129,7 @@ export const JourneySection: React.FC = () => {
             </div>
 
             {/* 3-Column Metrics Bar */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#262626] border-b border-[#262626] bg-[#080808]">
+            <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#262626] border-b border-[#262626] bg-[#080808]">
               <div className="px-6 sm:px-10 py-4 flex items-baseline justify-between sm:block">
                 <span className="font-mono text-[10px] tracking-[0.22em] text-[#999999] uppercase block">
                   DURATION
@@ -146,7 +157,7 @@ export const JourneySection: React.FC = () => {
             </div>
 
             {/* Main Editorial Spread */}
-            <div className="p-6 sm:p-10 space-y-8">
+            <div className="relative z-10 p-6 sm:p-10 space-y-8">
               <h3 className="font-syne text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#F5F5F5] tracking-tight leading-[1.02]">
                 36 Hours. 150+ Participants. <br className="hidden sm:inline" />
                 <span className="font-serif-italic font-normal italic text-[#CCFF00] text-4xl sm:text-6xl lg:text-7xl">
@@ -229,7 +240,8 @@ export const JourneySection: React.FC = () => {
                 </div>
               </div>
             </div>
-          </article>
+            </article>
+          </div>
 
           {/* ============================================================ */}
           {/* ENTRY 2: SMART INDIA HACKATHON (SIH) 2026                    */}

@@ -1,12 +1,19 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useTilt3D } from '../hooks/useTilt3D';
 
 export const IdentitySection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const leftColRef = useRef<HTMLDivElement>(null);
   const rightColRef = useRef<HTMLDivElement>(null);
   const educationRef = useRef<HTMLDivElement>(null);
+
+  const { ref: portraitTiltRef, sheenRef: portraitSheenRef } = useTilt3D<HTMLDivElement>({
+    maxTiltDeg: 5.5,
+    perspective: 1100,
+    scale: 1.01,
+  });
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -72,16 +79,19 @@ export const IdentitySection: React.FC = () => {
 
         {/* Asymmetrical Magazine Spread */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          {/* LEFT: Editorial Portrait (5 Columns) */}
+          {/* LEFT: 3D Interactive Editorial Portrait (5 Columns) */}
           <div ref={leftColRef} className="lg:col-span-5 flex justify-center lg:justify-start">
-            <div className="relative w-full max-w-[360px] sm:max-w-[420px] lg:max-w-none">
-              {/* Architectural Offset Frame */}
-              <div className="hidden sm:block absolute inset-0 translate-x-3 translate-y-3 border border-[#CCFF00]/40 pointer-events-none" />
+            <div
+              ref={portraitTiltRef}
+              className="relative w-full max-w-[360px] sm:max-w-[420px] lg:max-w-none [transform-style:preserve-3d] will-change-transform"
+            >
+              {/* Back-plane Offset Frame (z: -24px) */}
+              <div className="hidden sm:block absolute inset-0 translate-x-3 translate-y-3 border border-[#CCFF00]/45 pointer-events-none [transform:translateZ(-24px)]" />
 
               <div
                 id="portrait-card"
                 data-cursor="portrait"
-                className="relative aspect-[4/5] w-full overflow-hidden border border-[#262626] hover:border-[#CCFF00] bg-[#080808] group transition-colors duration-300"
+                className="relative aspect-[4/5] w-full overflow-hidden border border-[#262626] hover:border-[#CCFF00] bg-[#080808] group transition-colors duration-300 [transform-style:preserve-3d]"
               >
                 <img
                   src="/images/sai-varshith.jpg"
@@ -90,8 +100,15 @@ export const IdentitySection: React.FC = () => {
                   className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-700 ease-out"
                 />
 
-                {/* Bottom Caption Strip */}
-                <div className="absolute inset-x-0 bottom-0 bg-[#080808]/92 border-t border-[#262626] px-4 py-3 flex items-center justify-between">
+                {/* Subtle 3D Specular Sheen */}
+                <div
+                  ref={portraitSheenRef}
+                  aria-hidden="true"
+                  className="absolute inset-0 pointer-events-none opacity-0"
+                />
+
+                {/* Foreground Caption Strip (z: 24px) */}
+                <div className="absolute inset-x-0 bottom-0 bg-[#080808]/92 border-t border-[#262626] px-4 py-3 flex items-center justify-between [transform:translateZ(24px)]">
                   <span className="font-syne text-[10px] tracking-[0.22em] text-[#F5F5F5] uppercase font-bold">
                     SAI VARSHITH
                   </span>

@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, ArrowDown } from 'lucide-react';
+import { useTilt3D } from '../hooks/useTilt3D';
 
 interface HeroProps {
   isIntroComplete?: boolean;
@@ -15,56 +16,20 @@ export const Hero: React.FC<HeroProps> = ({
   onReplayIntro,
 }) => {
   const sectionRef = useRef<HTMLElement>(null);
+  const { ref: stage3DRef } = useTilt3D<HTMLDivElement>({ maxTiltDeg: 3.5, perspective: 1400 });
 
-  // Entrance / Mouse parallax inner refs (separate from scroll parallax wrappers)
+  // Entrance & scroll parallax refs
   const tagRef = useRef<HTMLDivElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
   const saiScrollRef = useRef<HTMLDivElement>(null);
-  const saiMouseRef = useRef<HTMLHeadingElement>(null);
+  const saiRevealRef = useRef<HTMLHeadingElement>(null);
   const varshithScrollRef = useRef<HTMLDivElement>(null);
-  const varshithMouseRef = useRef<HTMLHeadingElement>(null);
+  const varshithRevealRef = useRef<HTMLHeadingElement>(null);
   const metaRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
   const bottomBarRef = useRef<HTMLDivElement>(null);
 
-  const mouseTo = useRef<{
-    saiX?: gsap.QuickToFunc;
-    saiY?: gsap.QuickToFunc;
-    varshithX?: gsap.QuickToFunc;
-    varshithY?: gsap.QuickToFunc;
-  }>({});
-
-  useEffect(() => {
-    if (window.matchMedia('(pointer: coarse)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const ease = 'power2.out';
-    mouseTo.current = {
-      saiX: saiMouseRef.current ? gsap.quickTo(saiMouseRef.current, 'x', { duration: 0.9, ease }) : undefined,
-      saiY: saiMouseRef.current ? gsap.quickTo(saiMouseRef.current, 'y', { duration: 0.9, ease }) : undefined,
-      varshithX: varshithMouseRef.current
-        ? gsap.quickTo(varshithMouseRef.current, 'x', { duration: 1.15, ease })
-        : undefined,
-      varshithY: varshithMouseRef.current
-        ? gsap.quickTo(varshithMouseRef.current, 'y', { duration: 1.15, ease })
-        : undefined,
-    };
-  }, []);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (window.matchMedia('(pointer: coarse)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const normX = (e.clientX / window.innerWidth - 0.5) * 2;
-    const normY = (e.clientY / window.innerHeight - 0.5) * 2;
-
-    mouseTo.current.saiX?.(normX * -10);
-    mouseTo.current.saiY?.(normY * -6);
-    mouseTo.current.varshithX?.(normX * 14);
-    mouseTo.current.varshithY?.(normY * -10);
-  };
-
-  // ScrollTrigger-driven scroll parallax (isolated on outer wrappers to avoid mouse conflict)
+  // ScrollTrigger-driven scroll parallax (isolated from 3D stage tilt)
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -112,7 +77,7 @@ export const Hero: React.FC<HeroProps> = ({
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
       gsap.set([tagRef.current, statusRef.current], { opacity: 0, y: -14 });
-      gsap.set([saiMouseRef.current, varshithMouseRef.current], { opacity: 0, y: 36 });
+      gsap.set([saiRevealRef.current, varshithRevealRef.current], { opacity: 0, y: 36 });
       gsap.set([metaRef.current, ctaRef.current, bottomBarRef.current], { opacity: 0, y: 20 });
 
       tl.to([tagRef.current, statusRef.current], {
@@ -121,12 +86,12 @@ export const Hero: React.FC<HeroProps> = ({
         duration: 0.55,
         stagger: 0.08,
       }, 0.05)
-        .to(saiMouseRef.current, {
+        .to(saiRevealRef.current, {
           opacity: 1,
           y: 0,
           duration: 0.8,
         }, 0.18)
-        .to(varshithMouseRef.current, {
+        .to(varshithRevealRef.current, {
           opacity: 1,
           y: 0,
           duration: 0.85,
@@ -163,7 +128,6 @@ export const Hero: React.FC<HeroProps> = ({
     <section
       id="home"
       ref={sectionRef}
-      onMouseMove={handleMouseMove}
       className="relative w-full min-h-screen bg-transparent text-[#F5F5F5] overflow-hidden flex flex-col justify-between pt-22 pb-8 px-5 sm:px-10 lg:px-12"
     >
       {/* Top Architectural Index Bar */}
@@ -191,13 +155,19 @@ export const Hero: React.FC<HeroProps> = ({
         </div>
       </div>
 
-      {/* Main Asymmetrical Editorial Canvas */}
-      <div className="relative z-20 w-full max-w-7xl mx-auto my-auto py-10 sm:py-14 flex flex-col justify-center">
-        {/* Top Display Row: SAI + Role Descriptor on Desktop */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-end gap-6 lg:gap-8">
-          <div ref={saiScrollRef} className="lg:col-span-8">
+      {/* Main 3D Perspective Stage */}
+      <div
+        ref={stage3DRef}
+        className="relative z-20 w-full max-w-7xl mx-auto my-auto py-10 sm:py-14 flex flex-col justify-center [transform-style:preserve-3d] will-change-transform"
+      >
+        {/* Top Display Row: SAI (z: 24px) + Role Descriptor (z: 36px) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-end gap-6 lg:gap-8 [transform-style:preserve-3d]">
+          <div
+            ref={saiScrollRef}
+            className="lg:col-span-8 [transform:translateZ(24px)] [transform-style:preserve-3d]"
+          >
             <h1
-              ref={saiMouseRef}
+              ref={saiRevealRef}
               data-cursor="accent"
               className="font-syne font-extrabold text-[22vw] sm:text-[16vw] lg:text-[12.5rem] xl:text-[14rem] tracking-[-0.04em] text-[#F5F5F5] leading-[0.8] uppercase select-none"
             >
@@ -207,7 +177,7 @@ export const Hero: React.FC<HeroProps> = ({
 
           <div
             ref={metaRef}
-            className="lg:col-span-4 lg:pb-3 flex flex-col items-start lg:items-end lg:text-right space-y-2 border-l-2 lg:border-l-0 lg:border-r-2 border-[#CCFF00] pl-4 lg:pl-0 lg:pr-4"
+            className="lg:col-span-4 lg:pb-3 flex flex-col items-start lg:items-end lg:text-right space-y-2 border-l-2 lg:border-l-0 lg:border-r-2 border-[#CCFF00] pl-4 lg:pl-0 lg:pr-4 [transform:translateZ(36px)]"
           >
             <span className="font-mono text-[10px] tracking-[0.26em] text-[#999999] uppercase">
               DISCIPLINE
@@ -221,10 +191,13 @@ export const Hero: React.FC<HeroProps> = ({
           </div>
         </div>
 
-        {/* Second Sweeping Display Row: VARSHITH */}
-        <div ref={varshithScrollRef} className="mt-1 sm:-mt-2 lg:pl-[8%]">
+        {/* Second Sweeping Display Row: VARSHITH (closest 3D plane z: 54px) */}
+        <div
+          ref={varshithScrollRef}
+          className="mt-1 sm:-mt-2 lg:pl-[8%] [transform:translateZ(54px)] [transform-style:preserve-3d]"
+        >
           <h1
-            ref={varshithMouseRef}
+            ref={varshithRevealRef}
             data-cursor="accent"
             className="font-serif-italic font-normal italic text-[17.5vw] sm:text-[14.5vw] lg:text-[11.5rem] xl:text-[13rem] tracking-[-0.02em] text-[#CCFF00] leading-[0.86] uppercase select-none"
           >
@@ -235,7 +208,7 @@ export const Hero: React.FC<HeroProps> = ({
         {/* Bottom Interactive Action Strip */}
         <div
           ref={ctaRef}
-          className="mt-10 sm:mt-14 pt-8 border-t border-[#262626] flex flex-col sm:flex-row sm:items-center justify-between gap-6"
+          className="mt-10 sm:mt-14 pt-8 border-t border-[#262626] flex flex-col sm:flex-row sm:items-center justify-between gap-6 [transform:translateZ(18px)]"
         >
           <p className="font-sans text-sm sm:text-base text-[#999999] max-w-md leading-relaxed">
             Crafting interactive web applications, AI-powered workflows, and clean software systems.

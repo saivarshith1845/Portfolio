@@ -1,139 +1,196 @@
-import React, { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
+import React, { useEffect, useRef } from 'react';
 
 type CursorMode = 'default' | 'interactive' | 'portrait' | 'accent' | 'project';
 
 export const CustomCursor: React.FC = () => {
-  const dotRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
-  const labelRef = useRef<HTMLDivElement>(null);
-
-  const [hoverState, setHoverState] = useState<CursorMode>('default');
-  const [isVisible, setIsVisible] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const dotWrapRef = useRef<HTMLDivElement>(null);
+  const ringWrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (window.matchMedia('(pointer: coarse)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const dot = dotRef.current;
-    const ring = ringRef.current;
-    const label = labelRef.current;
-    if (!dot || !ring || !label) return;
+    if (!finePointer || reducedMotion) return;
 
-    const xDotTo = gsap.quickTo(dot, 'x', { duration: 0.08, ease: 'power3.out' });
-    const yDotTo = gsap.quickTo(dot, 'y', { duration: 0.08, ease: 'power3.out' });
+    const root = rootRef.current;
+    const dotWrap = dotWrapRef.current;
+    const ringWrap = ringWrapRef.current;
+    if (!root || !dotWrap || !ringWrap) return;
 
-    const xRingTo = gsap.quickTo(ring, 'x', { duration: 0.22, ease: 'power3.out' });
-    const yRingTo = gsap.quickTo(ring, 'y', { duration: 0.22, ease: 'power3.out' });
+    document.documentElement.classList.add('custom-cursor-active');
 
-    const xLabelTo = gsap.quickTo(label, 'x', { duration: 0.2, ease: 'power3.out' });
-    const yLabelTo = gsap.quickTo(label, 'y', { duration: 0.2, ease: 'power3.out' });
+    let targetX = 0;
+    let targetY = 0;
+    let ringX = 0;
+    let ringY = 0;
+    let initialized = false;
+    let visible = false;
+    let currentMode: CursorMode = 'default';
+    let rafId: number | null = null;
+    let lastTime = performance.now();
 
-    let visibleFlag = false;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!visibleFlag) {
-        visibleFlag = true;
-        setIsVisible(true);
-      }
-
-      xDotTo(e.clientX);
-      yDotTo(e.clientY);
-      xRingTo(e.clientX);
-      yRingTo(e.clientY);
-      xLabelTo(e.clientX);
-      yLabelTo(e.clientY);
+    const applyDotTransform = (x: number, y: number) => {
+      dotWrap.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     };
 
-    const handleMouseOver = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (!target) return;
+    const applyRingTransform = (x: number, y: number) => {
+      ringWrap.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    };
 
-      if (target.closest('[data-cursor="project"]')) {
-        setHoverState('project');
-      } else if (target.closest('[data-cursor="portrait"], #portrait-card')) {
-        setHoverState('portrait');
-      } else if (target.closest('[data-cursor="accent"]')) {
-        setHoverState('accent');
-      } else if (
+    const setVisible = (next: boolean) => {
+      if (visible === next) return;
+      visible = next;
+      root.dataset.visible = next ? 'true' : 'false';
+    };
+
+    const resolveMode = (target: EventTarget | null): CursorMode => {
+      if (!(target instanceof Element)) return 'default';
+      if (target.closest('[data-cursor="project"]')) return 'project';
+      if (target.closest('[data-cursor="portrait"], #portrait-card')) return 'portrait';
+      if (target.closest('[data-cursor="accent"]')) return 'accent';
+      if (
         target.closest('a, button, [role="button"], input, select, textarea, [data-cursor="hover"]')
       ) {
-        setHoverState('interactive');
-      } else {
-        setHoverState('default');
+        return 'interactive';
+      }
+      return 'default';
+    };
+
+    const updateMode = (target: EventTarget | null) => {
+      const nextMode = resolveMode(target);
+      if (nextMode !== currentMode) {
+        currentMode = nextMode;
+        root.dataset.mode = nextMode;
       }
     };
 
-    const handleMouseLeave = () => {
-      visibleFlag = false;
-      setIsVisible(false);
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      // Exact 1:1 tracking for inner dot
+      applyDotTransform(targetX, targetY);
+
+      // Frame-rate independent smooth easing for outer ring & contextual pill
+      const ease = 1 - Math.exp(-dt * 20);
+      ringX += (targetX - ringX) * ease;
+      ringY += (targetY - ringY) * ease;
+
+      if (Math.abs(targetX - ringX) < 0.05 && Math.abs(targetY - ringY) < 0.05) {
+        ringX = targetX;
+        ringY = targetY;
+      }
+
+      applyRingTransform(ringX, ringY);
+
+      if (visible) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
     };
 
-    const handleMouseEnter = () => {
-      visibleFlag = true;
-      setIsVisible(true);
+    const startLoop = () => {
+      if (rafId === null) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
     };
 
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    window.addEventListener('mouseover', handleMouseOver, { passive: true });
-    document.addEventListener('mouseleave', handleMouseLeave);
-    document.addEventListener('mouseenter', handleMouseEnter);
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+
+      targetX = e.clientX;
+      targetY = e.clientY;
+
+      // Snap both dot and ring on first move or re-entry so it never flies in from (0, 0)
+      if (!initialized || !visible) {
+        initialized = true;
+        ringX = targetX;
+        ringY = targetY;
+        applyDotTransform(targetX, targetY);
+        applyRingTransform(ringX, ringY);
+        setVisible(true);
+      }
+
+      updateMode(e.target);
+      startLoop();
+    };
+
+    const handlePointerOver = (e: PointerEvent) => {
+      updateMode(e.target);
+    };
+
+    const handlePointerLeaveWindow = (e: MouseEvent) => {
+      if (!e.relatedTarget) {
+        setVisible(false);
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+    };
+
+    const handleWindowBlur = () => {
+      setVisible(false);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    document.addEventListener('pointerover', handlePointerOver, { passive: true });
+    document.addEventListener('mouseout', handlePointerLeaveWindow, { passive: true });
+    window.addEventListener('blur', handleWindowBlur);
 
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseover', handleMouseOver);
-      document.removeEventListener('mouseleave', handleMouseLeave);
-      document.removeEventListener('mouseenter', handleMouseEnter);
+      document.documentElement.classList.remove('custom-cursor-active');
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener('pointermove', handlePointerMove);
+      document.removeEventListener('pointerover', handlePointerOver);
+      document.removeEventListener('mouseout', handlePointerLeaveWindow);
+      window.removeEventListener('blur', handleWindowBlur);
     };
   }, []);
 
-  if (typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches) {
+  if (
+    typeof window !== 'undefined' &&
+    (!window.matchMedia('(pointer: fine)').matches ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  ) {
     return null;
   }
 
-  const isExpanded = hoverState !== 'default';
-  const isProject = hoverState === 'project';
-
   return (
     <div
+      ref={rootRef}
+      data-visible="false"
+      data-mode="default"
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 z-50 transition-opacity duration-300 ${
-        isVisible ? 'opacity-100' : 'opacity-0'
-      }`}
+      className="custom-cursor-root pointer-events-none fixed inset-0 z-50 transition-opacity duration-200"
     >
-      {/* Precision Outer Ring */}
+      {/* Outer Ring + Project Pill Position Wrapper (ONLY translate3d, NO CSS transform transition) */}
       <div
-        ref={ringRef}
-        className="fixed top-0 left-0 w-7 h-7 -ml-3.5 -mt-3.5 rounded-full border pointer-events-none transition-[transform,border-color,background-color,opacity] duration-200 ease-out"
-        style={{
-          transform: `scale(${hoverState === 'portrait' ? 1.85 : isExpanded ? 1.5 : 1})`,
-          opacity: isProject ? 0 : 1,
-          borderColor: isExpanded ? '#CCFF00' : 'rgba(245, 245, 245, 0.35)',
-          backgroundColor: hoverState === 'portrait' ? 'rgba(204, 255, 0, 0.08)' : 'transparent',
-        }}
-      />
-
-      {/* Contextual Project Inspection Pill */}
-      <div
-        ref={labelRef}
-        className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 px-3 py-1 bg-[#CCFF00] text-[#080808] font-mono text-[10px] font-bold tracking-[0.18em] uppercase pointer-events-none transition-[transform,opacity] duration-200 ease-out whitespace-nowrap"
-        style={{
-          opacity: isProject ? 1 : 0,
-          transform: `translate(-50%, -50%) scale(${isProject ? 1 : 0.75})`,
-        }}
+        ref={ringWrapRef}
+        className="fixed top-0 left-0 pointer-events-none will-change-transform"
+        style={{ transform: 'translate3d(-100px, -100px, 0)' }}
       >
-        VIEW ↗
+        <div className="cursor-ring-visual w-7 h-7 -ml-3.5 -mt-3.5 rounded-full border border-[rgba(245,245,245,0.4)]" />
+        <div className="cursor-pill-visual absolute top-0 left-0 px-3 py-1 bg-[#CCFF00] text-[#080808] font-mono text-[10px] font-bold tracking-[0.18em] uppercase whitespace-nowrap">
+          VIEW ↗
+        </div>
       </div>
 
-      {/* Core Dot */}
+      {/* Inner Dot Position Wrapper (Exact 1:1 translate3d tracking, zero delay) */}
       <div
-        ref={dotRef}
-        className="fixed top-0 left-0 w-1.5 h-1.5 -ml-[3px] -mt-[3px] bg-[#CCFF00] rounded-full pointer-events-none transition-[transform,opacity] duration-150 ease-out"
-        style={{
-          opacity: isProject ? 0 : 1,
-          transform: `scale(${isExpanded ? 1.35 : 1})`,
-        }}
-      />
+        ref={dotWrapRef}
+        className="fixed top-0 left-0 pointer-events-none will-change-transform"
+        style={{ transform: 'translate3d(-100px, -100px, 0)' }}
+      >
+        <div className="cursor-dot-visual w-1.5 h-1.5 -ml-[3px] -mt-[3px] bg-[#CCFF00] rounded-full" />
+      </div>
     </div>
   );
 };

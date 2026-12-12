@@ -85,19 +85,35 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
           {project.title}
         </h3>
 
-        {/* Project Image Preview if available */}
-        {project.imageUrl && (
-          <div className="relative mb-6 overflow-hidden border border-[#262626] bg-[#080808]">
-            <img
-              src={project.imageUrl}
-              alt={project.title}
-              referrerPolicy="no-referrer"
-              className="w-full h-52 sm:h-64 object-cover object-center"
-            />
-            {project.systemStatus && (
-              <div className="absolute top-3 left-3 bg-[#080808]/95 px-3 py-1 border border-[#262626] text-[10px] font-mono text-[#CCFF00] tracking-widest flex items-center gap-2 uppercase">
-                <span className="w-1.5 h-1.5 bg-[#CCFF00]" />
-                {project.systemStatus}
+        {/* Authentic Application Screenshot(s) if available */}
+        {(project.imageUrl || (project.screenshots && project.screenshots.length > 0)) && (
+          <div className="mb-6 space-y-3">
+            {project.imageUrl && (
+              <div className="relative overflow-hidden border border-[#262626] bg-[#080808]">
+                <img
+                  src={project.imageUrl}
+                  alt={`${project.title} screenshot`}
+                  className="w-full h-52 sm:h-64 object-cover object-center"
+                />
+                {project.systemStatus && (
+                  <div className="absolute top-3 left-3 bg-[#080808]/95 px-3 py-1 border border-[#262626] text-[10px] font-mono text-[#CCFF00] tracking-widest flex items-center gap-2 uppercase">
+                    <span className="w-1.5 h-1.5 bg-[#CCFF00]" />
+                    {project.systemStatus}
+                  </div>
+                )}
+              </div>
+            )}
+            {project.screenshots && project.screenshots.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {project.screenshots.map((src, i) => (
+                  <div key={src} className="overflow-hidden border border-[#262626] bg-[#080808]">
+                    <img
+                      src={src}
+                      alt={`${project.title} screenshot ${i + 1}`}
+                      className="w-full h-40 object-cover object-center"
+                    />
+                  </div>
+                ))}
               </div>
             )}
           </div>

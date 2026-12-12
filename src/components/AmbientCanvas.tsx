@@ -1,20 +1,20 @@
 import React, { useEffect, useRef } from 'react';
 
-interface Particle {
+interface Particle3D {
   x: number;
   y: number;
-  radius: number;
-  tier: 0 | 1 | 2;
-  depth: number;
+  z: number;
+  baseRadius: number;
   vx: number;
   vy: number;
-  alpha: number;
+  vz: number;
   isLime: boolean;
   phase: number;
 }
 
 interface LightTrail {
   yRatio: number;
+  z: number;
   progress: number;
   speed: number;
   length: number;
@@ -24,21 +24,11 @@ interface LightTrail {
   alpha: number;
 }
 
-interface FluidWave {
-  yRatio: number;
-  amplitude: number;
-  frequency: number;
-  speed: number;
-  phase: number;
-  alpha: number;
-  isLime: boolean;
-}
-
-// Fast deterministic multi-octave field for smooth topographic drift
+// Fast deterministic multi-octave field for smooth 3D surface elevation
 const fieldNoise = (nx: number, ny: number, t: number): number => {
-  const o1 = Math.sin(nx * 2.7 + t * 0.45) * Math.cos(ny * 2.3 - t * 0.32);
-  const o2 = Math.sin((nx * 1.9 - ny * 2.1) * 2.2 + t * 0.6) * 0.5;
-  const o3 = Math.cos((nx * 3.4 + ny * 1.7) * 1.8 - t * 0.38) * 0.25;
+  const o1 = Math.sin(nx * 2.5 + t * 0.42) * Math.cos(ny * 2.1 - t * 0.3);
+  const o2 = Math.sin((nx * 1.8 - ny * 2.2) * 2.0 + t * 0.55) * 0.5;
+  const o3 = Math.cos((nx * 3.1 + ny * 1.6) * 1.6 - t * 0.35) * 0.25;
   return (o1 + o2 + o3) / 1.75;
 };
 
@@ -59,7 +49,14 @@ export const AmbientCanvas: React.FC = () => {
     let animId: number | null = null;
     let time = 0;
 
-    // Desktop-only smoothed pointer state
+    // 3D Perspective Camera state (desktop mouse parallax + scroll tilt)
+    const cam = {
+      rotX: 0,
+      rotY: 0,
+      targetRotX: 0,
+      targetRotY: 0,
+    };
+
     const mouse = {
       x: width * 0.5,
       y: height * 0.4,
@@ -69,57 +66,35 @@ export const AmbientCanvas: React.FC = () => {
       strength: 0,
     };
 
-    // Scroll & smoothed velocity state
     let lastRawScrollY = window.scrollY;
     let scrollY = window.scrollY;
     let scrollVelocity = 0;
 
-    let particles: Particle[] = [];
-
-    const fluidWaves: FluidWave[] = [
-      { yRatio: 0.34, amplitude: 44, frequency: 1.1, speed: 0.14, phase: 0.3, alpha: 0.015, isLime: false },
-      { yRatio: 0.58, amplitude: 56, frequency: 0.85, speed: 0.11, phase: 2.1, alpha: 0.012, isLime: true },
-      { yRatio: 0.78, amplitude: 38, frequency: 1.3, speed: 0.16, phase: 4.0, alpha: 0.014, isLime: false },
-    ];
-
-    const contourConfigs = [
-      { yRatio: 0.14, amp: 28, alpha: 0.036, isLime: false, parallax: 0.03 },
-      { yRatio: 0.26, amp: 38, alpha: 0.075, isLime: true, parallax: 0.045 },
-      { yRatio: 0.40, amp: 34, alpha: 0.042, isLime: false, parallax: 0.055 },
-      { yRatio: 0.54, amp: 42, alpha: 0.038, isLime: false, parallax: 0.065 },
-      { yRatio: 0.67, amp: 40, alpha: 0.085, isLime: true, parallax: 0.075 },
-      { yRatio: 0.80, amp: 32, alpha: 0.042, isLime: false, parallax: 0.05 },
-      { yRatio: 0.91, amp: 26, alpha: 0.032, isLime: false, parallax: 0.035 },
-    ];
+    let particles: Particle3D[] = [];
 
     const trails: LightTrail[] = [
-      { yRatio: 0.22, progress: 0.12, speed: 0.0014, length: 0.24, amplitude: 24, phase: 0.7, isLime: false, alpha: 0.12 },
-      { yRatio: 0.44, progress: 0.58, speed: 0.0011, length: 0.28, amplitude: 30, phase: 2.2, isLime: true, alpha: 0.13 },
-      { yRatio: 0.64, progress: 0.82, speed: 0.0013, length: 0.22, amplitude: 26, phase: 3.9, isLime: false, alpha: 0.10 },
-      { yRatio: 0.81, progress: 0.34, speed: 0.0010, length: 0.26, amplitude: 22, phase: 5.1, isLime: false, alpha: 0.09 },
+      { yRatio: 0.22, z: 220, progress: 0.12, speed: 0.0013, length: 0.24, amplitude: 24, phase: 0.7, isLime: false, alpha: 0.11 },
+      { yRatio: 0.46, z: 140, progress: 0.58, speed: 0.0011, length: 0.28, amplitude: 30, phase: 2.2, isLime: true, alpha: 0.12 },
+      { yRatio: 0.68, z: 320, progress: 0.82, speed: 0.0012, length: 0.22, amplitude: 26, phase: 3.9, isLime: false, alpha: 0.09 },
+      { yRatio: 0.84, z: 260, progress: 0.34, speed: 0.0010, length: 0.26, amplitude: 22, phase: 5.1, isLime: false, alpha: 0.085 },
     ];
 
-    const initParticles = () => {
-      const count = isTouch ? 18 : 36;
-      particles = Array.from({ length: count }, (_, idx) => {
-        const tier = (idx % 3) as 0 | 1 | 2;
-        const depth = tier === 0 ? 0.3 : tier === 1 ? 0.62 : 1.0;
-        const radius = tier === 0 ? 0.65 : tier === 1 ? 1.05 : 1.5;
-        const alpha = tier === 0 ? 0.08 : tier === 1 ? 0.14 : 0.22;
+    const Z_NEAR = 80;
+    const Z_FAR = 920;
 
-        return {
-          x: Math.random() * width,
-          y: Math.random() * height,
-          radius,
-          tier,
-          depth,
-          vx: (Math.random() - 0.5) * 0.14 * depth,
-          vy: -(0.06 + Math.random() * 0.16) * depth,
-          alpha,
-          isLime: idx % 7 === 0,
-          phase: Math.random() * Math.PI * 2,
-        };
-      });
+    const initParticles = () => {
+      const count = isTouch ? 24 : 52;
+      particles = Array.from({ length: count }, (_, idx) => ({
+        x: (Math.random() - 0.5) * 1800,
+        y: (Math.random() - 0.5) * 1200,
+        z: Z_NEAR + Math.random() * (Z_FAR - Z_NEAR),
+        baseRadius: 0.9 + Math.random() * 1.1,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: -(0.08 + Math.random() * 0.2),
+        vz: (Math.random() - 0.5) * 0.18,
+        isLime: idx % 7 === 0,
+        phase: Math.random() * Math.PI * 2,
+      }));
     };
 
     const resize = () => {
@@ -132,15 +107,52 @@ export const AmbientCanvas: React.FC = () => {
       initParticles();
     };
 
-    const handleMouseMove = (e: MouseEvent) => {
-      if (isTouch) return;
+    const handlePointerMove = (e: PointerEvent) => {
+      if (isTouch || (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
       mouse.targetX = e.clientX;
       mouse.targetY = e.clientY;
       mouse.active = true;
+
+      const normX = (e.clientX / width - 0.5) * 2;
+      const normY = (e.clientY / height - 0.5) * 2;
+      cam.targetRotY = normX * 0.11;
+      cam.targetRotX = -normY * 0.075;
     };
 
-    const handleMouseLeave = () => {
+    const handlePointerLeave = () => {
       mouse.active = false;
+      cam.targetRotX = 0;
+      cam.targetRotY = 0;
+    };
+
+    // Project 3D world point -> 2D screen point with perspective camera rotation
+    const project3D = (
+      wx: number,
+      wy: number,
+      wz: number,
+      cosX: number,
+      sinX: number,
+      cosY: number,
+      sinY: number,
+      focal: number
+    ) => {
+      // Yaw around Y
+      const x1 = wx * cosY - wz * sinY;
+      const z1 = wx * sinY + wz * cosY;
+      // Pitch around X
+      const y2 = wy * cosX - z1 * sinX;
+      const z2 = wy * sinX + z1 * cosX;
+
+      const depth = z2 + focal;
+      if (depth <= 20) return null;
+
+      const scale = focal / depth;
+      return {
+        x: width * 0.5 + x1 * scale,
+        y: height * 0.5 + y2 * scale,
+        scale,
+        depth,
+      };
     };
 
     const drawFrame = (animate: boolean) => {
@@ -149,7 +161,6 @@ export const AmbientCanvas: React.FC = () => {
         const delta = Math.max(-60, Math.min(60, rawScroll - lastRawScrollY));
         lastRawScrollY = rawScroll;
 
-        // Scroll velocity eases back smoothly when scrolling stops
         scrollVelocity += (delta - scrollVelocity) * 0.12;
         if (Math.abs(scrollVelocity) < 0.02) scrollVelocity = 0;
 
@@ -161,32 +172,40 @@ export const AmbientCanvas: React.FC = () => {
         mouse.x += (mouse.targetX - mouse.x) * 0.065;
         mouse.y += (mouse.targetY - mouse.y) * 0.065;
         mouse.strength += ((mouse.active ? 1 : 0) - mouse.strength) * 0.06;
+
+        cam.rotX += (cam.targetRotX - scrollVelocity * 0.0009 - cam.rotX) * 0.055;
+        cam.rotY += (cam.targetRotY - cam.rotY) * 0.055;
       }
 
       ctx.clearRect(0, 0, width, height);
 
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - height);
       const scrollProgress = Math.min(1, Math.max(0, scrollY / maxScroll));
-
-      // Subtle per-section atmospheric shift (continuous across Hero -> Contact)
       const sectionPulse = Math.sin(scrollProgress * Math.PI * 5) * 0.5 + 0.5;
-      const velocityTilt = scrollVelocity * 0.45;
+      const focal = Math.max(width, height) * 0.72;
 
-      // 1. Subtle Fluid Layered Waves (very low contrast structural depth)
-      const waveSegments = isTouch ? 14 : 22;
-      fluidWaves.forEach((fw) => {
-        const baseY = height * fw.yRatio - ((scrollY * 0.03) % (height * 0.18));
+      const cosX = Math.cos(cam.rotX);
+      const sinX = Math.sin(cam.rotX);
+      const cosY = Math.cos(cam.rotY);
+      const sinY = Math.sin(cam.rotY);
+
+      // 1. Subtle 3D Layered Fluid Waves (low-contrast depth bands)
+      const waveRows = [
+        { yRatio: 0.36, amp: 42, freq: 1.1, speed: 0.14, phase: 0.4, alpha: 0.014, isLime: false },
+        { yRatio: 0.62, amp: 52, freq: 0.9, speed: 0.11, phase: 2.2, alpha: 0.011, isLime: true },
+      ];
+      const waveSegs = isTouch ? 12 : 20;
+      waveRows.forEach((fw) => {
+        const baseY = height * fw.yRatio - ((scrollY * 0.025) % (height * 0.16));
         ctx.beginPath();
         ctx.moveTo(-40, height + 40);
-
-        for (let i = 0; i <= waveSegments; i++) {
-          const t = i / waveSegments;
+        for (let i = 0; i <= waveSegs; i++) {
+          const t = i / waveSegs;
           const px = t * (width + 80) - 40;
-          const n = fieldNoise(t * fw.frequency, fw.yRatio, time * fw.speed + fw.phase);
-          const py = baseY + n * fw.amplitude + (t - 0.5) * velocityTilt;
+          const n = fieldNoise(t * fw.freq, fw.yRatio, time * fw.speed + fw.phase);
+          const py = baseY + n * fw.amp + (t - 0.5) * (scrollVelocity * 0.35);
           ctx.lineTo(px, py);
         }
-
         ctx.lineTo(width + 40, height + 40);
         ctx.closePath();
         ctx.fillStyle = fw.isLime
@@ -195,71 +214,112 @@ export const AmbientCanvas: React.FC = () => {
         ctx.fill();
       });
 
-      // 2. Soft Eased Cursor Light (Desktop only — restrained, no neon glow)
+      // 2. Soft Eased Cursor Light (Desktop only — restrained, no neon bloom)
       if (!isTouch && mouse.strength > 0.01) {
-        const radius = 260;
-        const cGrad = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, radius);
-        cGrad.addColorStop(0, `rgba(204, 255, 0, ${(0.042 * mouse.strength).toFixed(4)})`);
-        cGrad.addColorStop(0.5, `rgba(245, 245, 245, ${(0.012 * mouse.strength).toFixed(4)})`);
+        const cGrad = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 240);
+        cGrad.addColorStop(0, `rgba(204, 255, 0, ${(0.04 * mouse.strength).toFixed(4)})`);
+        cGrad.addColorStop(0.5, `rgba(245, 245, 245, ${(0.01 * mouse.strength).toFixed(4)})`);
         cGrad.addColorStop(1, 'rgba(8, 8, 8, 0)');
         ctx.fillStyle = cGrad;
         ctx.fillRect(0, 0, width, height);
       }
 
-      // 3. Evolving Topographic Contour Patterns (Noise-driven + cursor bending)
-      const contourSegments = isTouch ? 20 : 34;
-      contourConfigs.forEach((cfg, idx) => {
-        const scrollShift = (scrollY * cfg.parallax) % (height * 0.28);
-        const baseY = height * cfg.yRatio - scrollShift * 0.45;
-        const rowSeed = idx * 0.73 + scrollProgress * 0.9;
+      // 3. 3D Perspective Topographic Lattice & Moving Contours
+      const rows = isTouch ? 6 : 8;
+      const cols = isTouch ? 16 : 26;
+      const gridWidth3D = Math.max(width * 1.45, 1400);
+      const gridDepth3D = 640;
+
+      for (let r = 0; r < rows; r++) {
+        const rNorm = r / (rows - 1);
+        const isLimeRidge = r === 2 || r === 5;
+        const wzBase = -gridDepth3D * 0.3 + rNorm * gridDepth3D;
+        const wyBase = -height * 0.38 + rNorm * height * 0.88 - ((scrollY * (0.04 + rNorm * 0.04)) % 140);
 
         ctx.beginPath();
-        ctx.lineWidth = cfg.isLime ? 0.95 : 0.75;
-        const dynamicAlpha = cfg.isLime
-          ? cfg.alpha * (0.85 + sectionPulse * 0.3)
-          : cfg.alpha;
-        ctx.strokeStyle = cfg.isLime
-          ? `rgba(204, 255, 0, ${dynamicAlpha.toFixed(3)})`
-          : `rgba(245, 245, 245, ${dynamicAlpha.toFixed(3)})`;
+        ctx.lineWidth = isLimeRidge ? 0.95 : 0.72;
+        const ridgeAlpha = isLimeRidge
+          ? (0.065 + sectionPulse * 0.025) * (1 - rNorm * 0.25)
+          : 0.046 * (1 - rNorm * 0.35);
 
+        ctx.strokeStyle = isLimeRidge
+          ? `rgba(204, 255, 0, ${ridgeAlpha.toFixed(3)})`
+          : `rgba(245, 245, 245, ${ridgeAlpha.toFixed(3)})`;
+
+        let started = false;
         let prevX = 0;
-        let prevY = baseY;
+        let prevY = 0;
 
-        for (let i = 0; i <= contourSegments; i++) {
-          const t = i / contourSegments;
-          let px = t * (width + 80) - 40;
-          const n = fieldNoise(t * 1.8, rowSeed, time * 0.45);
-          let py = baseY + n * cfg.amp + (t - 0.5) * velocityTilt;
+        for (let c = 0; c <= cols; c++) {
+          const cNorm = c / cols;
+          const wx = (cNorm - 0.5) * gridWidth3D;
+          const elev = fieldNoise(cNorm * 2.1, rNorm * 1.8 + scrollProgress * 0.8, time * 0.45) * 58;
+          const wy = wyBase + elev;
+          const wz = wzBase + Math.sin(cNorm * Math.PI * 2 + time * 0.25 + r) * 32;
 
-          // Smooth cursor falloff deflection (desktop only)
+          const p = project3D(wx, wy, wz, cosX, sinX, cosY, sinY, focal);
+          if (!p) continue;
+
+          let sx = p.x;
+          let sy = p.y;
+
+          // Desktop cursor soft deflection in screen space
           if (!isTouch && mouse.strength > 0.01) {
-            const dx = px - mouse.x;
-            const dy = py - mouse.y;
+            const dx = sx - mouse.x;
+            const dy = sy - mouse.y;
             const dist = Math.hypot(dx, dy);
-            const influence = 260;
+            const influence = 240;
             if (dist < influence && dist > 1) {
-              const falloff = Math.pow(1 - dist / influence, 2) * mouse.strength;
-              const bend = falloff * 24;
-              py += (dy / dist) * bend;
-              px += (dx / dist) * (bend * 0.25);
+              const bend = Math.pow(1 - dist / influence, 2) * 22 * mouse.strength;
+              sy += (dy / dist) * bend;
+              sx += (dx / dist) * (bend * 0.25);
             }
           }
 
-          if (i === 0) {
-            ctx.moveTo(px, py);
+          if (!started) {
+            ctx.moveTo(sx, sy);
+            started = true;
           } else {
-            const midX = (prevX + px) * 0.5;
-            const midY = (prevY + py) * 0.5;
+            const midX = (prevX + sx) * 0.5;
+            const midY = (prevY + sy) * 0.5;
             ctx.quadraticCurveTo(prevX, prevY, midX, midY);
           }
 
-          prevX = px;
-          prevY = py;
+          prevX = sx;
+          prevY = sy;
         }
         ctx.stroke();
-      });
+      }
 
-      // 4. Organic Flowing Light Trails (smooth head/tail fade)
+      // Subtle 3D cross-rib meridians (connect depth planes minimally)
+      if (!isTouch) {
+        const meridianCols = [0.16, 0.38, 0.62, 0.84];
+        meridianCols.forEach((cNorm) => {
+          ctx.beginPath();
+          ctx.lineWidth = 0.6;
+          ctx.strokeStyle = 'rgba(245, 245, 245, 0.025)';
+          let started = false;
+          for (let r = 0; r < rows; r++) {
+            const rNorm = r / (rows - 1);
+            const wzBase = -gridDepth3D * 0.3 + rNorm * gridDepth3D;
+            const wyBase = -height * 0.38 + rNorm * height * 0.88 - ((scrollY * (0.04 + rNorm * 0.04)) % 140);
+            const wx = (cNorm - 0.5) * gridWidth3D;
+            const elev = fieldNoise(cNorm * 2.1, rNorm * 1.8 + scrollProgress * 0.8, time * 0.45) * 58;
+            const wz = wzBase + Math.sin(cNorm * Math.PI * 2 + time * 0.25 + r) * 32;
+            const p = project3D(wx, wyBase + elev, wz, cosX, sinX, cosY, sinY, focal);
+            if (!p) continue;
+            if (!started) {
+              ctx.moveTo(p.x, p.y);
+              started = true;
+            } else {
+              ctx.lineTo(p.x, p.y);
+            }
+          }
+          ctx.stroke();
+        });
+      }
+
+      // 4. Organic Flowing Light Trails at Distinct Depth Planes
       trails.forEach((trail, idx) => {
         if (animate) {
           const velocityFactor = 1 + Math.min(Math.abs(scrollVelocity) * 0.03, 0.9);
@@ -271,11 +331,12 @@ export const AmbientCanvas: React.FC = () => {
 
         const startT = trail.progress - trail.length;
         const endT = trail.progress;
-        const steps = 16;
+        const steps = 14;
+        const depthScale = focal / (focal + trail.z);
+        const baseY = height * trail.yRatio - ((scrollY * 0.045 * depthScale) % (height * 0.2));
 
-        const x0 = startT * width;
-        const x1 = endT * width;
-        const baseY = height * trail.yRatio - ((scrollY * 0.05) % (height * 0.22));
+        const x0 = startT * width + cam.rotY * -120 * depthScale;
+        const x1 = endT * width + cam.rotY * -120 * depthScale;
         const y0 = baseY + fieldNoise(startT * 1.6, idx * 0.9, time * 0.4) * trail.amplitude;
         const y1 = baseY + fieldNoise(endT * 1.6, idx * 0.9, time * 0.4) * trail.amplitude;
 
@@ -286,58 +347,68 @@ export const AmbientCanvas: React.FC = () => {
         grad.addColorStop(1, `rgba(${rgb}, 0)`);
 
         ctx.beginPath();
-        ctx.lineWidth = trail.isLime ? 1.25 : 1.0;
+        ctx.lineWidth = (trail.isLime ? 1.2 : 0.9) * depthScale;
         ctx.strokeStyle = grad;
 
         for (let s = 0; s <= steps; s++) {
           const u = startT + (s / steps) * trail.length;
-          const px = u * width;
+          const px = u * width + cam.rotY * -120 * depthScale;
           const py =
             baseY +
             fieldNoise(u * 1.6, idx * 0.9 + trail.phase * 0.1, time * 0.4) * trail.amplitude +
-            (u - 0.5) * velocityTilt * 0.6;
+            cam.rotX * 90 * depthScale;
           if (s === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
         ctx.stroke();
       });
 
-      // 5. Depth-Parallax Fine Floating Particles
+      // 5. True 3D Depth-Projected Floating Particles
       particles.forEach((p) => {
         if (animate) {
-          const driftBoost = 1 + Math.min(Math.abs(scrollVelocity) * 0.04, 1.1);
-          p.x += (p.vx + Math.sin(time * 0.7 + p.phase) * 0.07 * p.depth) * driftBoost;
-          p.y += p.vy * driftBoost - scrollVelocity * 0.05 * p.depth;
+          const driftBoost = 1 + Math.min(Math.abs(scrollVelocity) * 0.04, 1.15);
+          p.x += (p.vx + Math.sin(time * 0.65 + p.phase) * 0.09) * driftBoost;
+          p.y += p.vy * driftBoost - scrollVelocity * 0.14;
+          p.z += p.vz - scrollVelocity * 0.35;
 
-          if (p.y < -12) p.y = height + 12;
-          if (p.y > height + 12) p.y = -12;
-          if (p.x < -12) p.x = width + 12;
-          if (p.x > width + 12) p.x = -12;
+          if (p.z < Z_NEAR) p.z = Z_FAR;
+          if (p.z > Z_FAR) p.z = Z_NEAR;
+          if (p.x < -950) p.x = 950;
+          if (p.x > 950) p.x = -950;
+          if (p.y < -650) p.y = 650;
+          if (p.y > 650) p.y = -650;
         }
 
-        let drawX = p.x;
-        let drawY = p.y;
+        const proj = project3D(p.x, p.y, p.z - 220, cosX, sinX, cosY, sinY, focal);
+        if (!proj) return;
 
-        // Soft desktop cursor repulsion with smooth quadratic falloff
+        let drawX = proj.x;
+        let drawY = proj.y;
+
+        if (drawX < -20 || drawX > width + 20 || drawY < -20 || drawY > height + 20) return;
+
+        // Soft desktop cursor repulsion
         if (!isTouch && mouse.strength > 0.01) {
           const dx = drawX - mouse.x;
           const dy = drawY - mouse.y;
           const dist = Math.hypot(dx, dy);
           const repulseRadius = 150;
           if (dist < repulseRadius && dist > 1) {
-            const push = Math.pow(1 - dist / repulseRadius, 2) * 18 * p.depth * mouse.strength;
+            const push = Math.pow(1 - dist / repulseRadius, 2) * 18 * proj.scale * mouse.strength;
             drawX += (dx / dist) * push;
             drawY += (dy / dist) * push;
           }
         }
 
-        const twinkle = 0.85 + Math.sin(time * 1.4 + p.phase) * 0.15;
-        const alpha = p.alpha * twinkle;
+        const depthFactor = Math.max(0.15, Math.min(1, 1 - (p.z - Z_NEAR) / (Z_FAR - Z_NEAR)));
+        const twinkle = 0.84 + Math.sin(time * 1.4 + p.phase) * 0.16;
+        const alpha = (0.06 + depthFactor * 0.22) * twinkle;
+        const radius = Math.max(0.5, p.baseRadius * proj.scale * 0.95);
 
         ctx.beginPath();
-        ctx.arc(drawX, drawY, p.radius, 0, Math.PI * 2);
+        ctx.arc(drawX, drawY, radius, 0, Math.PI * 2);
         ctx.fillStyle = p.isLime
-          ? `rgba(204, 255, 0, ${Math.min(0.42, alpha * 1.5).toFixed(3)})`
+          ? `rgba(204, 255, 0, ${Math.min(0.45, alpha * 1.6).toFixed(3)})`
           : `rgba(245, 245, 245, ${alpha.toFixed(3)})`;
         ctx.fill();
       });
@@ -370,15 +441,15 @@ export const AmbientCanvas: React.FC = () => {
     }
 
     window.addEventListener('resize', resize);
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    window.addEventListener('mouseleave', handleMouseLeave);
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    document.addEventListener('mouseleave', handlePointerLeave);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
       if (animId !== null) cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseleave', handleMouseLeave);
+      window.removeEventListener('pointermove', handlePointerMove);
+      document.removeEventListener('mouseleave', handlePointerLeave);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);
