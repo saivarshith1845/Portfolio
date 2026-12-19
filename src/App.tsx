@@ -1,134 +1,119 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import Lenis from 'lenis';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Header, NavSection } from './components/Header';
-import { ProfileModal } from './components/ProfileModal';
-import { ProjectModal } from './components/ProjectModal';
-import { CinematicIntro } from './components/CinematicIntro';
-import { AmbientCanvas } from './components/AmbientCanvas';
-import { Hero } from './components/Hero';
-import { IdentitySection } from './components/IdentitySection';
-import { SkillsSection } from './components/SkillsSection';
-import { WorkSection } from './components/WorkSection';
-import { JourneySection } from './components/JourneySection';
-import { ContactSection } from './components/ContactSection';
-import { CustomCursor } from './components/CustomCursor';
-import { Project } from './types';
+import { Component, Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { sections, type SectionId } from './content';
+import { goToSection, startScroll } from './scroll';
+import { setUi, story, useUi } from './story';
+import { GlanceSheet, ProjectSheet } from './ui/Dialogs';
+import { Header } from './ui/Header';
+import { KiteTail } from './ui/KiteTail';
+import { About, Achievements, Contact, Education, Home, Projects, Skills } from './ui/Sections';
+import { ThreadNav } from './ui/Thread';
+
+const World = lazy(() => import('./scene/World'));
+
+/** The moving version needs WebGL 2, and a visitor who hasn't asked for less motion or data. */
+function canMove() {
+  if (new URLSearchParams(location.search).has('still')) return false;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return false;
+  try {
+    return !!document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+  } catch {
+    return false;
+  }
+}
+
+/** If the scene fails for any reason, the illustrated page is still a whole page. */
+class Guard extends Component<{ onError: () => void; children: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+function playIntro() {
+  story.intro = 0;
+  gsap.killTweensOf(story, 'intro');
+  gsap.to(story, { intro: 1, duration: 3.4, ease: 'power1.out' });
+}
 
 export default function App() {
-  const [introCompleted, setIntroCompleted] = useState<boolean>(false);
-  const [profileOpen, setProfileOpen] = useState<boolean>(false);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const lenisRef = useRef<Lenis | null>(null);
+  const [moving, setMoving] = useState(canMove);
+  const [glance, setGlance] = useState(false);
+  const ready = useUi((u) => u.ready);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
-
-    const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      touchMultiplier: 1.5,
-    });
-
-    lenisRef.current = lenis;
-    lenis.on('scroll', ScrollTrigger.update);
-
-    const updateTicker = (time: number) => {
-      lenis.raf(time * 1000);
+    document.documentElement.classList.toggle('moving', moving);
+    document.documentElement.classList.toggle('still', !moving);
+    if (!moving) {
+      document.documentElement.classList.remove('night');
+      return;
+    }
+    const stop = startScroll();
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      story.pointer.x = (e.clientX / innerWidth) * 2 - 1;
+      story.pointer.y = 1 - (e.clientY / innerHeight) * 2;
     };
-
-    gsap.ticker.add(updateTicker);
-    gsap.ticker.lagSmoothing(0);
-
+    window.addEventListener('pointermove', onMove, { passive: true });
+    const id = location.hash.slice(1) as SectionId;
+    if (sections.some((s) => s.id === id)) requestAnimationFrame(() => goToSection(id));
     return () => {
-      gsap.ticker.remove(updateTicker);
-      lenis.destroy();
-      lenisRef.current = null;
+      stop();
+      window.removeEventListener('pointermove', onMove);
     };
-  }, []);
+  }, [moving]);
 
-  // Pause Lenis background scroll while intro or modal overlays are active
-  useEffect(() => {
-    const lenis = lenisRef.current;
-    if (!lenis) return;
-
-    if (!introCompleted || profileOpen || selectedProject !== null) {
-      lenis.stop();
-    } else {
-      lenis.start();
-    }
-  }, [introCompleted, profileOpen, selectedProject]);
-
-  const scrollToSection = useCallback((sectionId: NavSection) => {
-    const targetEl = document.getElementById(sectionId);
-    if (!targetEl) return;
-
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(targetEl, {
-        offset: 0,
-        duration: 1.1,
-      });
-    } else {
-      targetEl.scrollIntoView({ behavior: 'smooth' });
-    }
+  const onReady = useCallback(() => {
+    setUi({ ready: true });
+    playIntro();
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#080808] text-[#F5F5F5] font-sans relative overflow-x-hidden selection:bg-[#CCFF00] selection:text-[#080808]">
-      {/* Continuous Ambient Motion Background */}
-      <AmbientCanvas />
-
-      {/* Subtle architectural drafting grid & micro-grain */}
-      <div className="fixed inset-0 bg-architectural-grid pointer-events-none z-0 opacity-70" aria-hidden="true" />
-      <div className="fixed inset-0 grain-overlay pointer-events-none z-0 opacity-50" aria-hidden="true" />
-
-      {/* Persistent Editorial Navigation */}
-      <Header
-        onNavigate={scrollToSection}
-        onOpenProfile={() => setProfileOpen(true)}
-      />
-
-      {/* Precision Custom Cursor */}
-      <CustomCursor />
-
-      {/* Profile Modal */}
-      <ProfileModal
-        isOpen={profileOpen}
-        onClose={() => setProfileOpen(false)}
-        onContactClick={() => scrollToSection('contact')}
-      />
-
-      {/* Project Detail Modal */}
-      <ProjectModal
-        project={selectedProject}
-        onSelectProject={setSelectedProject}
-        onClose={() => setSelectedProject(null)}
-      />
-
-      {/* Editorial Initialization Sequence */}
-      {!introCompleted && (
-        <CinematicIntro onComplete={() => setIntroCompleted(true)} />
+    <>
+      <a
+        className="skip"
+        href="#projects"
+        onClick={(e) => {
+          e.preventDefault();
+          goToSection('projects');
+        }}
+      >
+        Skip to projects
+      </a>
+      {moving && (
+        <div className={`world ${ready ? 'ready' : ''}`} aria-hidden>
+          <Guard onError={() => setMoving(false)}>
+            <Suspense fallback={null}>
+              <World onReady={onReady} />
+            </Suspense>
+          </Guard>
+          <div className="wash day" />
+          <div className="wash sky" />
+          <div className="wash low" />
+          <div className="wash dark" />
+        </div>
       )}
-
-      {/* Main Six-Section Editorial Flow */}
-      <main className="relative z-10 w-full">
-        <Hero
-          isIntroComplete={introCompleted}
-          onExplore={() => scrollToSection('about')}
-          onViewWork={() => scrollToSection('projects')}
-          onReplayIntro={() => setIntroCompleted(false)}
-        />
-        <IdentitySection />
-        <SkillsSection />
-        <WorkSection onSelectProject={setSelectedProject} />
-        <JourneySection />
-        <ContactSection />
+      <Header onGlance={() => setGlance(true)} />
+      {moving && <ThreadNav />}
+      <main>
+        <Home onReplay={moving ? playIntro : undefined} />
+        <About />
+        <Education />
+        <Skills />
+        <Projects />
+        <Achievements moving={moving} />
+        <Contact />
       </main>
-    </div>
+      {moving && <KiteTail />}
+      <ProjectSheet />
+      <GlanceSheet open={glance} onClose={() => setGlance(false)} />
+    </>
   );
 }
