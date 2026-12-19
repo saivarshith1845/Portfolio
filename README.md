@@ -15,10 +15,7 @@ There is no server code and there are no keys.
 
 ## Change the content
 
-Everything the page says about Sai lives in two files:
-
-- `src/content.ts` holds every fact and word about me. Change it there and the whole site follows.
-- `src/content.ts` is what the page shows.
+Everything the page says about Sai lives in `src/content.ts`. Change it there and the whole site follows.
 
 ## How it is built
 

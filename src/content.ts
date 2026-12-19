@@ -1,6 +1,5 @@
 /**
- * Everything the site says about Sai. The source for all of it is
- * the single record of what is true: if a fact cannot be backed up, it does not belong here.
+ * Everything the site says about Sai. Only add what is true and can be backed up.
  */
 
 export const person = {
