@@ -1,11 +1,12 @@
 import { useGLTF } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { Bone, BufferAttribute, Color, Group, Matrix4, Mesh, MeshStandardMaterial, Object3D, PointLight, Quaternion, Vector3 } from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clamp, damp, lerp, smooth, story, track } from '../story';
 import { homeEnd, skillRoof, skillX, walkHeight } from './places';
 import { Reel } from './Reel';
+import { dome, makeMirror } from './mirror';
 import { light } from './timeline';
 
 const URL = '/models/character.glb';
@@ -20,6 +21,8 @@ export const characterState = {
   /** Something he should follow with his eyes, and how much. */
   watch: new Vector3(),
   watching: 0,
+  kite: new Vector3(),
+  kiteTilt: 0,
 };
 
 /**
@@ -112,6 +115,9 @@ class Limb {
 export function Character() {
   const { scene } = useGLTF(URL, false, false, (l) => l.setMeshoptDecoder(MeshoptDecoder));
 
+  const gl = useThree((s) => s.gl), world = useThree((s) => s.scene);
+  const mirror = useMemo(makeMirror, []);
+
   const rig = useMemo(() => {
     const b = (n: string) => scene.getObjectByName(n) as Bone;
     scene.traverse((o) => {
@@ -121,6 +127,10 @@ export function Character() {
       m.castShadow = !lens;
       m.receiveShadow = !lens;
       m.frustumCulled = false;
+      if (m.name === 'mirrors') {
+        dome(m);
+        m.material = mirror.mat;
+      }
       const mat = m.material as MeshStandardMaterial;
       if (mat.name === 'lens') mat.depthWrite = false;
       if (mat.name === 'hair') settle(m);
@@ -129,6 +139,7 @@ export function Character() {
     const back = new Vector3(0, 0, -1), fwd = new Vector3(0, 0, 1);
     return {
       hips: b('hips'), spine: b('spine'), chest: b('chest'), neck: b('neck'), head: b('head'),
+      dark: ['shades', 'rivets', 'mirrors'].map(b), clear: ['glasses', 'lensL', 'lensR'].map(b),
       eyes: [b('eyeL'), b('eyeR')], lids: [b('lidL'), b('lidR')],
       handL: b('handL'), handR: b('handR'),
       armL: new Limb(b('upperArmL'), b('foreArmL'), b('handL'), back),
@@ -138,7 +149,7 @@ export function Character() {
       footL: b('footL'), footR: b('footR'),
       hipRest: b('hips').position.clone(),
     };
-  }, [scene]);
+  }, [scene, mirror]);
 
   const key = useRef<PointLight>(null);
   const root = useMemo(() => new Group(), []);
@@ -147,7 +158,7 @@ export function Character() {
     return () => void root.remove(scene);
   }, [root, scene]);
 
-  const live = useMemo(() => ({ blink: 2, gx: 0, gy: 0, pose: [] as number[], pos: v(), reach: 0 }), []);
+  const live = useMemo(() => ({ blink: 2, gx: 0, gy: 0, pose: [] as number[], pos: v(), reach: 0, frame: 0 }), []);
 
   useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime, s = story.now;
@@ -235,6 +246,23 @@ export function Character() {
     characterState.heading = root.rotation.y;
     rig.handL.localToWorld(characterState.handL.set(0.02, -0.067, 0));
     rig.handR.localToWorld(characterState.handR.set(-0.02, -0.067, 0));
+
+    // he changes his glasses while the projects have your attention
+    const sunny = s < 4.5;
+    rig.dark.forEach((o) => (o.visible = sunny));
+    [...rig.clear, ...rig.eyes, ...rig.lids].forEach((o) => (o.visible = !sunny));
+    if (sunny) {
+      rig.head.localToWorld(A.set(0, 0.16, 0.12));
+      // photograph the city once it has finished unrolling
+      if (story.name >= 1 && ++live.frame === 2) mirror.capture(gl, world, A, [root, world.getObjectByName('hero-kite')]);
+      const u = mirror.mat.uniforms;
+      u.uFace.value.set(0, 0, 1).transformDirection(rig.head.matrixWorld);
+      u.uKite.value.subVectors(characterState.kite, A).add(B.set(0, 0, -1.6));
+      u.uHand.value.subVectors(characterState.handL, A).add(B.set(0, -0.6, -1.6));
+      u.uTilt.value = -characterState.kiteTilt;
+      u.uShow.value = s < 0.95 || (s > 2 && s < 2.95) ? 1 : 0;
+      u.uBright.value = lerp(0.2, 0.07, smooth(3.3, 4, s));
+    }
   });
 
   return (

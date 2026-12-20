@@ -2,7 +2,7 @@
 //   node tools/character/optimize.mjs build/character-raw.glb public/models/character.glb
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { weld, simplify, prune, dedup, quantize, meshopt } from '@gltf-transform/functions';
+import { weld, simplifyPrimitive, prune, dedup, quantize, meshopt } from '@gltf-transform/functions';
 import { MeshoptSimplifier, MeshoptEncoder } from 'meshoptimizer';
 
 const [, , input, output] = process.argv;
@@ -10,12 +10,16 @@ await MeshoptSimplifier.ready;
 await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
 const doc = await io.read(input);
+await doc.transform(weld());
+for (const mesh of doc.getRoot().listMeshes()) {
+  // the mirrored lenses fill the screen in the opening shot, so they stay smooth
+  if (mesh.getName() === 'mirrors') continue;
+  for (const prim of mesh.listPrimitives()) simplifyPrimitive(prim, { simplifier: MeshoptSimplifier, ratio: 0.24, error: 0.0007 });
+}
 await doc.transform(
-  weld(),
-  simplify({ simplifier: MeshoptSimplifier, ratio: 0.24, error: 0.0007 }),
   prune(),
   dedup(),
-  quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 12, quantizeColor: 8, quantizeWeight: 8 }),
+  quantize({ quantizePosition: 14, quantizeNormal: 12, quantizeTexcoord: 12, quantizeColor: 8, quantizeWeight: 8 }),
   meshopt({ encoder: MeshoptEncoder, level: 'high' }),
 );
 await io.write(output, doc);

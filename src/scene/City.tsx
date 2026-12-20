@@ -1,7 +1,8 @@
 import { useFrame } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { BoxGeometry, Color, CylinderGeometry, InstancedMesh, MeshStandardMaterial, Object3D, SphereGeometry } from 'three';
+import { BoxGeometry, Color, CylinderGeometry, InstancedMesh, MeshStandardMaterial, Object3D, SphereGeometry, type WebGLProgramParametersWithUniforms } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { smooth, story } from '../story';
 import { light } from './timeline';
 
 let seed = 42;
@@ -22,12 +23,52 @@ function blockGeometry() {
   ])!;
 }
 
+const fold = { value: 0 };
+const ROLL = 1 / 37; // one over the radius the streets curl round
+
+/**
+ * Behind the folding page the city is still rolled up, overhead, and it
+ * unrolls to the horizon as the kite gets away. Each building turns as one
+ * piece, so nothing on it bends.
+ */
+function rollUp(s: WebGLProgramParametersWithUniforms) {
+  s.uniforms.uFold = fold;
+  s.vertexShader = s.vertexShader
+    .replace('#include <common>', `#include <common>
+      uniform float uFold;
+      float rollAngle(float z) { return max(0.0, -15.0 - z) * uFold; }`)
+    .replace('#include <defaultnormal_vertex>', `#include <defaultnormal_vertex>
+      #ifdef USE_INSTANCING
+        float rollZ = (modelMatrix * vec4(instanceMatrix[3].xyz, 1.0)).z;
+      #else
+        float rollZ = modelMatrix[3].z;
+      #endif
+      float rollA = rollAngle(rollZ), rc = cos(rollA), rs = sin(rollA);
+      vec3 rn = inverseTransformDirection(transformedNormal, viewMatrix);
+      rn = vec3(rn.x, rn.y * rc - rn.z * rs, rn.y * rs + rn.z * rc);
+      transformedNormal = (viewMatrix * vec4(rn, 0.0)).xyz;`)
+    .replace('#include <project_vertex>', `
+      vec4 rolled = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+        rolled = instanceMatrix * rolled;
+      #endif
+      rolled = modelMatrix * rolled;
+      if (rollA > 0.0) {
+        float base = -3.0, h = rolled.y - base, dz = rolled.z - rollZ;
+        rolled.y = base + (1.0 - rc) / uFold + h * rc - dz * rs;
+        rolled.z = -15.0 - rs / uFold + h * rs + dz * rc;
+      }
+      vec4 mvPosition = viewMatrix * rolled;
+      gl_Position = projectionMatrix * mvPosition;`);
+}
+
 /** Windows are drawn in the shader from world position, and light up at night. */
 function wallMaterial() {
   const m = new MeshStandardMaterial({ roughness: 0.95 });
   const uniforms = { uNight: { value: 0 } };
   m.onBeforeCompile = (s) => {
     s.uniforms.uNight = uniforms.uNight;
+    rollUp(s);
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vN; varying float vId;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -58,6 +99,12 @@ function wallMaterial() {
   return { m, uniforms };
 }
 
+function rolling(roughness: number) {
+  const m = new MeshStandardMaterial({ roughness });
+  m.onBeforeCompile = rollUp;
+  return m;
+}
+
 export function City({ count }: { count: number }) {
   const blocks = useRef<InstancedMesh>(null);
   const tanks = useRef<InstancedMesh>(null);
@@ -66,6 +113,7 @@ export function City({ count }: { count: number }) {
   const room = useMemo(() => new BoxGeometry(1, 1, 1).translate(0, 0.5, 0), []);
   const tank = useMemo(() => mergeGeometries([new CylinderGeometry(0.5, 0.5, 0.8, 14).translate(0, 0.55, 0), new SphereGeometry(0.5, 14, 6, 0, 7, 0, 1.2).scale(1, 0.35, 1).translate(0, 0.95, 0)])!, []);
   const { m, uniforms } = useMemo(wallMaterial, []);
+  const [roomMat, tankMat] = useMemo(() => [0.95, 0.6].map(rolling), []);
 
   const layout = useMemo(() => {
     seed = 42;
@@ -129,17 +177,14 @@ export function City({ count }: { count: number }) {
 
   useFrame(() => {
     uniforms.uNight.value = light.night;
+    fold.value = Math.max(1e-5, ROLL * (1 - smooth(0.3, 0.97, story.fold)));
   });
 
   return (
     <>
-      <instancedMesh ref={blocks} args={[geo, m, layout.length]} />
-      <instancedMesh ref={rooms} args={[room, undefined, extras.rooms.length]}>
-        <meshStandardMaterial roughness={0.95} />
-      </instancedMesh>
-      <instancedMesh ref={tanks} args={[tank, undefined, extras.tanks.length]}>
-        <meshStandardMaterial roughness={0.6} />
-      </instancedMesh>
+      <instancedMesh ref={blocks} args={[geo, m, layout.length]} frustumCulled={false} />
+      <instancedMesh ref={rooms} args={[room, roomMat, extras.rooms.length]} frustumCulled={false} />
+      <instancedMesh ref={tanks} args={[tank, tankMat, extras.tanks.length]} frustumCulled={false} />
       <Charminar position={[-13, -3.2, -52]} scale={1.5} />
       <Charminar position={[112, -3.2, -60]} scale={1.6} />
     </>
@@ -174,9 +219,12 @@ function Charminar(props: { position: [number, number, number]; scale: number })
     box(3.9, 0.12, 3.9, 0, 6.65, 0);
     return mergeGeometries(g)!;
   }, []);
+  const mat = useMemo(() => {
+    const m = rolling(1);
+    m.color.set('#d8c39c');
+    return m;
+  }, []);
   return (
-    <mesh geometry={geo} {...props}>
-      <meshStandardMaterial color="#d8c39c" roughness={1} />
-    </mesh>
+    <mesh geometry={geo} material={mat} frustumCulled={false} {...props} />
   );
 }

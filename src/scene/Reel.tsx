@@ -16,7 +16,7 @@ export function Reel() {
     const give = smooth(6.05, 6.3, s);
     g.position.copy(characterState.handR);
     g.rotation.set(0, characterState.heading + 0.12, 0.05 + give * 0.06);
-    spin.current.rotation.x += dt * (story.intro < 1 ? 14 * (1 - story.intro) : 0.25 + Math.abs(story.target - s) * 60);
+    spin.current.rotation.x += dt * (story.fold < 1 ? 14 * smooth(0.7, 0.85, story.fold) : 0.25 + Math.abs(story.target - s) * 60);
   });
   return (
     <group ref={ref} name="reel">

@@ -1,8 +1,9 @@
 import type { KeyboardEvent, ReactNode } from 'react';
 import { certificates, finathon, milestones, person, projects, sections, skills, type SectionId } from '../content';
 import { pickHonour, pickSkill } from '../pick';
+import { startFight } from '../play';
 import { goTo, goToSection } from '../scroll';
-import { setUi, useUi } from '../story';
+import { setUi, story, useUi } from '../story';
 import { Beat } from './Beat';
 import { CopyEmail } from './Dialogs';
 import { Logo } from './Logo';
@@ -33,6 +34,11 @@ export function Home({ onReplay }: { onReplay?: () => void }) {
           <button className="btn" onClick={() => goToSection('projects')}>
             See my work
           </button>
+          {onReplay && (
+            <button className="btn fight" onClick={startFight}>
+              Play kite fight
+            </button>
+          )}
           <button className="link" onClick={() => goToSection('contact')}>
             Get in touch
           </button>
@@ -133,12 +139,12 @@ export function Skills() {
   );
 }
 
-export function Projects() {
+export function Projects({ moving }: { moving: boolean }) {
   return (
     <Section id="projects">
       <h2 className="sr">Projects</h2>
       {projects.map((p, i) => (
-        <Beat key={p.id} from={4.13 + i * 0.28} to={4.395 + i * 0.28} className="side">
+        <Beat key={p.id} from={4.16 + i * 0.28} to={4.395 + i * 0.28} className="side">
           <h3 className="big">
             <Logo id={p.id} />
             {p.name}
@@ -151,6 +157,11 @@ export function Projects() {
             <button className="btn" onClick={() => setUi({ project: p.id })}>
               About {p.name}
             </button>
+            {moving && (
+              <button className="link" onClick={() => (story.burst = 'middle')}>
+                Scatter the kites
+              </button>
+            )}
             {p.links.length > 1 && <Out href={p.links[0].href}>{p.links[0].label}</Out>}
           </p>
           <img className="still-kite" src={p.kite} alt="" width={720} height={780} loading="lazy" />
@@ -180,7 +191,7 @@ export function Achievements({ moving }: { moving: boolean }) {
   );
   return (
     <Section id="achievements">
-      <Beat from={5.05} to={5.54} className="side prize">
+      <Beat from={5.04} to={5.5} className="side prize">
         <h2>
           <span className="third">3rd place</span> at Finathon
         </h2>
@@ -188,6 +199,17 @@ export function Achievements({ moving }: { moving: boolean }) {
         <p className="hours" aria-hidden>
           <b>{n}</b> of {finathon.hours} hours
         </p>
+        {moving && (
+          <p className="actions">
+            <button className="btn gold" onClick={() => {
+                story.rockets++;
+                // fireworks wait for the night to come round
+                if (story.target < 5.33) goTo(5.38);
+              }}>
+              Set off a firework
+            </button>
+          </p>
+        )}
         <details>
           <summary>What the prototype covered</summary>
           <ul>
@@ -197,12 +219,14 @@ export function Achievements({ moving }: { moving: boolean }) {
           </ul>
         </details>
       </Beat>
-      <Beat from={5.6} to={5.95} className="side">
-        <h3 className="mid">More hackathons</h3>
+      <Beat from={5.55} to={5.748} className="side">
+        <h3 className="big">More hackathons</h3>
         <ul className="miles">
           {milestones.map((m, i) => entry(i, `${m.name}, ${m.when}`, m.text))}
         </ul>
-        <h3 className="mid">Certificates</h3>
+      </Beat>
+      <Beat from={5.79} to={5.955} className="side certs">
+        <h3 className="big">Certificates</h3>
         <ul className="miles">
           {certificates.map((c, i) => entry(milestones.length + i, c.name, `${c.by}, ${c.when}`))}
         </ul>

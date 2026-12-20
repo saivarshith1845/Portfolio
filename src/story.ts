@@ -9,9 +9,24 @@ export const story = {
   /** Where the scroll says we are, and the eased value the scene uses. */
   target: 0,
   now: 0,
-  /** 0 to 1 as the opening plays. */
-  intro: 0,
+  /** The launch. 0 is a flat page, 1 is a kite in the sky. */
+  fold: 1,
+  /** How solid the sheet of paper is before it folds. */
+  cover: 0,
+  /** The kites that write the name: 0 on the roofs, 1 all flown. */
+  name: 1,
+  /** Fireworks asked for by the visitor. */
+  rockets: 0,
   pointer: { x: 0, y: 0 },
+  /** When the pointer last moved, so an idle kite can fly itself. */
+  pointerAt: -1e9,
+  /** Scatter the flock: from where your kite is, or from the middle. */
+  burst: '' as '' | 'here' | 'middle',
+  /** The kite fight: how far into it the camera is, where to fly, and the arrow keys. */
+  fight: 0,
+  steer: { x: 0, y: 5 },
+  keys: { x: 0, y: 0 },
+  shake: 0,
   /** Seconds since the hero kite was last nudged into a loop. */
   loopAt: -10,
   mobile: false,
@@ -25,9 +40,16 @@ export interface Ui {
   night: boolean;
   project: string | null;
   ready: boolean;
+  game: 'off' | 'on' | 'done';
+  cut: number;
+  time: number;
+  shout: string;
+  shouts: number;
+  best: number;
+  record: boolean;
 }
 
-let ui: Ui = { section: 0, skill: 0, lanterns: 0, honour: 0, night: false, project: null, ready: false };
+let ui: Ui = { section: 0, skill: 0, lanterns: 0, honour: 0, night: false, project: null, ready: false, game: 'off', cut: 0, time: 0, shout: '', shouts: 0, best: 0, record: false };
 const listeners = new Set<() => void>();
 
 export function setUi(patch: Partial<Ui>) {
@@ -51,6 +73,9 @@ export function useUi<T>(pick: (u: Ui) => T): T {
 
 /** Set by a tap on a skill or an honour, and cleared as soon as the page scrolls on. */
 export const override = { skill: -1, at: 0, launches: 0, honour: -1, honourAt: 0, honours: 0 };
+
+/** 1 while the launch has the camera standing back, looking up at the sky. */
+export const gazing = () => (story.name < 1 ? (1 - smooth(0.5, 0.74, story.name)) * (1 - smooth(0.05, 0.4, story.now)) : 0);
 
 // ------------------------------------------------------------------ maths
 

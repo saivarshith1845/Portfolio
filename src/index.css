@@ -71,7 +71,7 @@ p { text-wrap: pretty; }
 
 .top {
   position: fixed; z-index: 10; inset: 0 0 auto 0; display: flex; align-items: center; gap: 2rem;
-  padding: 1.1rem var(--edge); transition: color 0.6s; pointer-events: none;
+  padding: 1.1rem var(--edge); transition: color 0.6s, opacity 0.6s; pointer-events: none;
 }
 .top > * { pointer-events: auto; }
 .brand { font-weight: 720; font-size: 1.15rem; letter-spacing: -0.02em; text-decoration: none; margin-right: auto; padding-block: 0.5em; }
@@ -120,17 +120,23 @@ dialog::backdrop { background: rgb(17 18 28 / 0.5); }
 
 /* ---------------------------------------------------------------- moving version: words over a fixed scene */
 
-.world { position: fixed; inset: 0; background: #c5d5da url('/scenes/home.webp') center / cover; }
-.world canvas { opacity: 0; transition: opacity 0.9s; touch-action: pan-y !important; }
+/* until the scene is ready this is a sheet of paper, with its folds marked */
+.world { position: fixed; inset: 0; background: #fff6e6; }
+.night .world { background: #141a35; }
+.creases { position: absolute; inset: 0; width: 100%; height: 100%; }
+.creases path { fill: none; stroke: var(--ink); stroke-width: 1.5px; opacity: 0.3; vector-effect: non-scaling-stroke; stroke-dasharray: 1.2 1; animation: crease 1.6s ease-out both; }
+@keyframes crease { from { opacity: 0; } }
+.night .creases, .world.ready .creases { display: none; }
+.world canvas { opacity: 0; transition: opacity 0.25s; touch-action: pan-y !important; }
 .world.ready canvas { opacity: 1; }
 /* a wash of sky colour behind the words, so they always read */
 .wash { position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s; pointer-events: none; }
 .wash.day { background: linear-gradient(90deg, rgb(255 246 230 / 0.84) 12%, rgb(255 246 230 / 0.58) 34%, transparent 56%); }
 .wash.sky { background: radial-gradient(64% 56% at 10% 14%, rgb(255 248 235 / 0.85) 45%, transparent); }
 .wash.low { background: linear-gradient(0deg, rgb(255 244 226 / 0.92) 22%, transparent 48%); }
-.wash.dark { background: linear-gradient(90deg, rgb(14 16 40 / 0.86) 12%, rgb(14 16 40 / 0.62) 36%, transparent 58%); }
+.wash.dark { background: linear-gradient(180deg, rgb(14 16 40 / 0.6), transparent 17%), linear-gradient(90deg, rgb(14 16 40 / 0.86) 12%, rgb(14 16 40 / 0.62) 36%, transparent 58%); }
 :is([data-part='0'], [data-part='1']) .wash.day, [data-part='2'] .wash.sky, [data-part='3'] .wash.low, :is([data-part='5'], [data-part='6']) .wash.dark { opacity: 1; }
-[data-part='4'] .wash.dark { opacity: 0.6; }
+[data-part='4'] .wash.dark { opacity: 0.72; }
 main { position: relative; z-index: 2; }
 .moving main { pointer-events: none; }
 
@@ -139,10 +145,13 @@ main { position: relative; z-index: 2; }
 .moving .education { height: 250vh; }
 .moving .skills { height: 330vh; }
 .moving .projects { height: 480vh; }
-.moving .achievements { height: 520vh; }
+.moving .achievements { height: 720vh; }
 .moving .contact { height: 160vh; }
 
 .moving .beat { position: fixed; opacity: 0; transition: opacity 0.3s, color 0.6s; transform: translateY(var(--drift, 0)); }
+.opening :is(.wash, .hint, .top, .thread, .hero h1, .hero .lead, .hero .actions):not(:focus-within) { opacity: 0 !important; transition: none; }
+.hero h1 { transition: opacity 0.18s; }
+.hero :is(.lead, .actions), .thread { transition: opacity 0.6s; }
 .moving .beat.on { opacity: 1; transition: opacity 0.55s 0.05s, color 0.6s; }
 .moving .beat.on :is(a, button, summary) { pointer-events: auto; }
 
@@ -170,7 +179,7 @@ main { position: relative; z-index: 2; }
 .hours b { font-size: 3.4rem; font-weight: 760; letter-spacing: -0.04em; color: var(--lamp); line-height: 0.8; display: inline-block; min-width: 1.24em; }
 details summary { font-weight: 600; min-height: 44px; align-content: center; }
 details li { padding-block: 0.12em; }
-.miles { display: grid; gap: 0.5rem; }
+.miles { display: grid; gap: 1rem; font-size: 1.1rem; }
 .miles b, .miles span { display: block; }
 .miles button { text-align: left; padding: 0.3em 0 0.3em 1.15rem; border-left: 3px solid color-mix(in srgb, currentColor 28%, transparent); transition: border-color 0.3s, padding 0.3s; }
 .miles button[aria-pressed='true'] { border-color: var(--lamp); padding-left: 1.5rem; }
@@ -180,8 +189,9 @@ details li { padding-block: 0.12em; }
 .logo { display: block; width: 1.9em; height: 1.9em; margin-bottom: 0.18em; }
 .skill-text p { animation: say 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes say { from { opacity: 0; transform: translateY(0.6em); } }
-.miles b { font-weight: 660; }
-.miles + .mid { margin-top: 0.5rem; }
+.miles b { font-weight: 660; font-size: 1.27rem; line-height: 1.25; }
+.btn.gold { background: var(--lamp); color: var(--ink); }
+.btn.gold:hover { background: #ffd591; }
 
 .email a { font-size: clamp(1.15rem, 1.95vw, 2.1rem); font-weight: 620; letter-spacing: -0.02em; text-decoration-color: var(--lamp); text-decoration-thickness: 3px; text-underline-offset: 0.22em; overflow-wrap: anywhere; }
 .email a:hover { color: #ffd591; }
@@ -237,9 +247,36 @@ footer .plain { min-height: 44px; text-decoration-color: color-mix(in srgb, curr
   .miles span { line-height: 1.25; }
   .moving .side:has(.miles) { width: 50vw; gap: 0.4rem; top: 56%; }
   .miles button { padding-block: 0.1em; }
+  .certs .miles { grid-template-columns: 1fr; }
+  .moving .certs.side:has(.miles) { width: 38vw; }
+  .moving .prize { top: 57%; gap: 0.3rem; }
+  .third { font-size: 1.35em; }
   .hours b { font-size: 2.4rem; }
   footer { margin-top: 0; }
 }
+
+/* ---------------------------------------------------------------- the kite fight */
+
+.btn.fight { background: var(--ink); }
+.btn.fight:hover { background: #2a2d3d; }
+.gaming:not(:has(.play.done)), .gaming:not(:has(.play.done)) main { cursor: none; }
+:is(.steer, .gaming) .kite-tail { display: none; }
+.gaming, .gaming * { touch-action: none !important; }
+.steer main { touch-action: pan-y; }
+.gaming :is(.top, .thread, .beat, .wash) { opacity: 0 !important; visibility: hidden; }
+.play { position: fixed; inset: 0; z-index: 12; pointer-events: none; color: var(--ink); }
+.play button { pointer-events: auto; }
+.play > * { position: absolute; }
+.score { left: var(--edge); top: 1.2rem; }
+.clock { right: var(--edge); top: 1.2rem; text-align: right; }
+:is(.score, .clock) { font-size: 1.27rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
+:is(.score, .clock) b { font-size: clamp(3.2rem, 7vw, 6rem); font-weight: 780; letter-spacing: -0.04em; line-height: 0.8; }
+.clock.late b { color: var(--pink); }
+.stop { right: var(--edge); bottom: 1.2rem; min-height: 44px; font-weight: 650; text-decoration-color: currentColor; }
+.how { left: 50%; bottom: 13vh; translate: -50% 0; width: max-content; max-width: calc(100vw - 2 * var(--edge)); text-align: center; font-size: 1.27rem; font-weight: 640; background: var(--paper); padding: 0.5em 1em 0.4em; border-radius: 3px; animation: say 0.45s; }
+.shout { left: 50%; top: 22vh; translate: -50% 0; font-size: clamp(3rem, 8vw, 7rem); font-weight: 800; letter-spacing: -0.04em; line-height: 0.9; white-space: nowrap; color: var(--pink); animation: shout 0.95s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+@keyframes shout { 0% { opacity: 0; transform: scale(0.5) rotate(-5deg); } 18% { opacity: 1; transform: scale(1.08) rotate(-3deg); } 60% { opacity: 1; transform: scale(1) rotate(-3deg); } 100% { opacity: 0; transform: translateY(-40%) rotate(-3deg); } }
+.result { left: 50%; top: 50%; translate: -50% -50%; width: min(32rem, calc(100vw - 2 * var(--edge))); background: var(--paper); padding: clamp(1.4rem, 4vw, 2.6rem); display: grid; gap: 1rem; border-radius: 3px; animation: say 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
 
 /* ---------------------------------------------------------------- still version: an illustrated page */
 
@@ -269,7 +306,6 @@ footer .plain { min-height: 44px; text-decoration-color: color-mix(in srgb, curr
 .still .achievements .hours { display: none; }
 .still .contact { background-image: url('/scenes/contact.webp'); }
 @media (max-aspect-ratio: 1/1), (max-width: 760px) {
-  .world { background-image: url('/scenes/home-tall.webp'); }
   .still .side, .still .about .side, .still .contact .side, .still .projects .side { width: auto; grid-template-columns: 1fr; grid-template-rows: none; }
   .still .part { align-items: end; padding-bottom: 2.5rem; }
   .still .home { background-image: url('/scenes/home-tall.webp'); }

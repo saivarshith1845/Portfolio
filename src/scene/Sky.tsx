@@ -3,7 +3,7 @@ import { useMemo, useRef } from 'react';
 import { BackSide, Color, DirectionalLight, Fog, HemisphereLight, Mesh, ShaderMaterial, Vector3 } from 'three';
 import { smooth, story } from '../story';
 import { characterState } from './Character';
-import { light, updateLight } from './timeline';
+import { hourAt, light, updateLight } from './timeline';
 
 const vert = /* glsl */ `
 varying vec3 vDir;
@@ -75,7 +75,7 @@ export function Sky({ shadowSize }: { shadowSize: number }) {
   useFrame(({ clock, camera }) => {
     updateLight(story.now);
     mat.uniforms.uNight.value = light.night;
-    mat.uniforms.uDusk.value = smooth(3.7, 4.1, story.now);
+    mat.uniforms.uDusk.value = smooth(3.7, 4.1, hourAt(story.now));
     mat.uniforms.uDisc.value = light.disc;
     mat.uniforms.uCloudiness.value = light.cloudiness;
     mat.uniforms.uTime.value = clock.elapsedTime;

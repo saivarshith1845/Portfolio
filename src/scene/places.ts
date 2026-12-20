@@ -35,7 +35,9 @@ export const homeEnd = { x: 104, y: 0.2 };
 /** Where the lanterns write the 3, and the direction that runs across it. */
 export const PRIZE = new Vector3(87, 12.9, -9.5);
 export const PRIZE_RIGHT = new Vector3(0.86, 0, 0.51).normalize();
-/** The middle of the group of named lanterns that follows it. */
+/** Where the stars join up for the other hackathons. */
+export const STARS = new Vector3(97.2, 12.5, -5);
+/** The middle of the two banners that follow. */
 export const HONOURS = new Vector3(97.2, 9.0, -5);
 
 /** The lit string: down out of the sky to the last rooftop. */

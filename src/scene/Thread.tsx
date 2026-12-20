@@ -28,6 +28,7 @@ export function Thread({ ends, sag = 0.1, width = 1.6, color = '#fff8ea', points
     const m = new LineMaterial({ color: new Color(color).getHex(), linewidth: width, transparent: true, opacity: 0.92, fog: true });
     const line = new Line2(g, m);
     line.frustumCulled = false;
+    line.layers.set(1); // left out of reflections
     return { line, flat, a: new Vector3(), b: new Vector3() };
   }, [color, width, points]);
 

@@ -1,5 +1,4 @@
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
-import { marks } from '../logos';
 
 /** Kite paper, painted lettering and plaster, all drawn on canvases at load. */
 
@@ -82,7 +81,11 @@ export function heroKite() {
   });
 }
 
-export function skillKites() {
+let dozen: ReturnType<typeof makeSkillKites> | null = null;
+/** Painted once and shared, as two of them come back with the certificates. */
+export const skillKites = () => (dozen ??= makeSkillKites());
+
+function makeSkillKites() {
   const s = 512;
   return [
     // C: two halves
@@ -147,56 +150,6 @@ export function skillKites() {
   ];
 }
 
-/** A project's mark, its name, and a band of its colour at the foot. */
-function markKite(id: string, name: string, band: string) {
-  const m = marks[id];
-  return kite(1024, m.base, (c, n) => {
-    // nested diamonds, the way paper kites are pieced together
-    c.save();
-    c.translate(n / 2, n / 2);
-    c.rotate(Math.PI / 4);
-    c.strokeStyle = m.accent;
-    c.lineWidth = n * 0.02;
-    c.strokeRect(-n * 0.318, -n * 0.318, n * 0.636, n * 0.636);
-    c.restore();
-    c.fillStyle = band;
-    c.beginPath();
-    c.moveTo(n * 0.5, n);
-    c.lineTo(0, n * 0.5);
-    c.lineTo(0, n * 0.5);
-    c.lineTo(n * 0.155, n * 0.655);
-    c.lineTo(n * 0.845, n * 0.655);
-    c.lineTo(n, n * 0.5);
-    c.fill();
-    c.fillRect(n * 0.14, n * 0.655, n * 0.72, n * 0.4);
-    const size = n * 0.47;
-    c.save();
-    c.translate(n / 2 - size / 2, n * 0.158);
-    c.scale(size / 100, size / 100);
-    c.lineCap = c.lineJoin = 'round';
-    for (const s of m.shapes) {
-      const p = new Path2D(s.d);
-      if (s.fill) {
-        c.fillStyle = s.fill;
-        c.fill(p);
-      }
-      if (s.stroke) {
-        c.strokeStyle = s.stroke;
-        c.lineWidth = s.width ?? 4;
-        c.stroke(p);
-      }
-    }
-    c.restore();
-    label(c, name, n / 2, n * 0.735, n * 0.115, m.text, n * 0.46);
-  });
-}
-
-export const projectKites = () => [
-  markKite('studyflow', 'StudyFlow', '#d81b60'),
-  markKite('time-pilot-aid', 'Time Pilot Aid', '#cf2233'),
-  markKite('averra', 'Averra', '#0a2f27'),
-];
-
 export function glow() {
   return canvas(128, 128, (c, n) => {
     const g = c.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
@@ -208,33 +161,81 @@ export function glow() {
   });
 }
 
-/** One side of a paper sky lantern, lit from inside. */
-export function paperLantern(name: string, when: string, hue: string) {
-  return canvas(512, 620, (c, w, h) => {
-    c.fillStyle = hue;
+/** A certificate, block-printed on cloth. It says only what the certificate says. */
+export function banner(i: number, name: string, by: string, when: string) {
+  const [field, band, ink, accent] = i === 0 ? ['#fbf1dc', GREEN, '#133d28', TURMERIC] : ['#fbf1dc', '#b3124c', '#3a0f1e', TURMERIC];
+  return canvas(920, 1280, (c, w, h) => {
+    c.fillStyle = band;
     c.fillRect(0, 0, w, h);
-    const g = c.createRadialGradient(w / 2, h * 0.62, 10, w / 2, h * 0.55, h * 0.62);
-    g.addColorStop(0, 'rgba(255,250,225,.95)');
-    g.addColorStop(0.5, 'rgba(255,240,200,.45)');
-    g.addColorStop(1, 'rgba(120,20,30,.35)');
-    c.fillStyle = g;
-    c.fillRect(0, 0, w, h);
-    c.strokeStyle = 'rgba(70,20,24,.75)';
-    c.lineWidth = 16;
-    c.strokeRect(0, 0, w, h);
-    c.lineWidth = 4;
-    c.strokeRect(26, 26, w - 52, h - 52);
-    // break the name over lines, and size them to fit together
-    const words = name.split(' ');
-    const lines = words.length > 2 ? [words[0], words[1], words.slice(2).join(' ')] : words;
-    c.font = `800 100px ${FONT}`;
-    const size = Math.min(124, (100 * (w - 104)) / Math.max(...lines.map((l) => c.measureText(l).width)));
-    const top = h * 0.45 - ((lines.length - 1) * size * 0.92) / 2;
-    lines.forEach((l, i) => label(c, l, w / 2, top + i * size * 0.92, size, '#3a0f16'));
-    label(c, when, w / 2, h * 0.85, 60, '#3a0f16', w - 120);
+    // a printed border of small kites
+    const d = 46, step = 61.5;
+    const gem = (x: number, y: number, r: number, f: string) => {
+      c.fillStyle = f;
+      c.beginPath();
+      c.moveTo(x, y - r); c.lineTo(x + r * 0.8, y); c.lineTo(x, y + r); c.lineTo(x - r * 0.8, y);
+      c.fill();
+    };
+    for (let x = step / 2; x < w; x += step) for (const y of [d, h - d]) { gem(x, y, 25, accent); gem(x, y, 10, band); }
+    for (let y = d + step * 1.1; y < h - d * 1.8; y += step) for (const x of [d, w - d]) { gem(x, y, 25, accent); gem(x, y, 10, band); }
+    const m = 92;
+    c.fillStyle = field;
+    c.fillRect(m, m, w - 2 * m, h - 2 * m);
+    c.strokeStyle = band;
+    c.lineWidth = 6;
+    c.strokeRect(m + 20, m + 20, w - 2 * m - 40, h - 2 * m - 40);
+
+    const mid = w / 2, y0 = 380;
+    c.lineCap = c.lineJoin = 'round';
+    if (i === 0) {
+      // a python, wound across the cloth, in bands of two colours
+      const at = (u: number): [number, number] => [mid - 250 + u * 470, y0 + Math.sin(u * Math.PI * 3.1) * 118 * (1 - u * 0.22)];
+      const trace = (width: number, color: string) => {
+        c.strokeStyle = color;
+        c.lineWidth = width;
+        c.beginPath();
+        for (let u = 0; u <= 1; u += 0.004) c.lineTo(...at(u));
+        c.stroke();
+      };
+      trace(96, ink);
+      trace(74, band);
+      for (let u = 0.05; u < 0.93; u += 0.055) {
+        const [x, y] = at(u);
+        gem(x, y, 27, accent);
+        gem(x, y, 10, ink);
+      }
+      const [hx, hy] = at(1);
+      disc(c, hx + 8, hy, 58, ink);
+      disc(c, hx + 8, hy, 47, band);
+      disc(c, hx + 22, hy - 16, 12, field);
+      disc(c, hx + 25, hy - 16, 6, ink);
+      c.strokeStyle = PINK;
+      c.lineWidth = 7;
+      c.beginPath();
+      c.moveTo(hx + 62, hy + 8); c.lineTo(hx + 84, hy + 10); c.lineTo(hx + 98, hy - 4);
+      c.moveTo(hx + 84, hy + 10); c.lineTo(hx + 98, hy + 24);
+      c.stroke();
+    } else {
+      // a C, the way a block printer would cut it: ring inside ring
+      const rings: [number, number, string][] = [[190, 54, ink], [190, 36, band], [128, 40, ink], [128, 24, accent], [72, 30, ink], [72, 15, band]];
+      for (const [r, lw, f] of rings) {
+        c.strokeStyle = f;
+        c.lineWidth = lw;
+        c.beginPath();
+        c.arc(mid - 8, y0, r, 0.72, Math.PI * 2 - 0.72);
+        c.stroke();
+      }
+    }
+    const words = name.split(' '), room = w - 2 * m - 90;
+    label(c, words[0], mid, 700, words[0].length > 2 ? 168 : 190, ink, room);
+    label(c, words.slice(1).join(' '), mid, 835, 100, ink, room);
+    c.fillStyle = accent;
+    c.fillRect(mid - 70, 906, 140, 10);
+    const [one, two] = by.split(' and ');
+    const lines = two ? [`${one} and`, two] : [one];
+    lines.forEach((l, k) => label(c, l, mid, (two ? 966 : 985) + k * 56, 50, ink, room));
+    label(c, when, mid, 1104, 58, band, room);
   });
 }
-
 
 /** Hand-painted wall lettering, the kind that covers Indian shopfronts. */
 export function yearSign(big: string, small: string, ink: string, shade: string, done: boolean) {
@@ -302,4 +303,34 @@ export function plaster(contrast = 1) {
   });
   t.wrapS = t.wrapT = RepeatWrapping;
   return t;
+}
+
+/** The kites you fight: the plain bold patterns sold by the dozen. */
+export function rivalKites() {
+  const s = 256, NIGHT = '#20222e';
+  const half = (a: string, b: string) => kite(s, a, (c, n) => {
+    c.fillStyle = b;
+    c.fillRect(n / 2, 0, n / 2, n);
+    disc(c, n / 2, n / 2, n * 0.12, PAPER);
+  });
+  const band = (a: string, b: string) => kite(s, a, (c, n) => {
+    c.fillStyle = b;
+    c.fillRect(0, n * 0.4, n, n * 0.2);
+    disc(c, n / 2, n * 0.24, n * 0.07, b);
+  });
+  const foot = (a: string, b: string) => kite(s, a, (c, n) => {
+    c.fillStyle = b;
+    c.beginPath(); c.moveTo(0, n / 2); c.lineTo(n / 2, n * 0.36); c.lineTo(n, n / 2); c.lineTo(n, n); c.lineTo(0, n);
+    c.fill();
+  });
+  return [
+    { map: half(NIGHT, TURMERIC), tail: TURMERIC },
+    { map: band('#1f7a4d', PAPER), tail: '#1f7a4d' },
+    { map: foot('#2d5fa8', PAPER), tail: '#2d5fa8' },
+    { map: half('#b5382a', PAPER), tail: '#b5382a' },
+    { map: band('#f2a900', NIGHT), tail: '#f2a900' },
+    { map: foot('#7a3b8f', TURMERIC), tail: '#7a3b8f' },
+    { map: half('#1d7f86', PAPER), tail: '#1d7f86' },
+    { map: band(NIGHT, '#e2543c'), tail: '#e2543c' },
+  ];
 }

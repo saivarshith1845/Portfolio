@@ -13,15 +13,15 @@ async function open(width, height, hide) {
   await p.goto('http://localhost:3111/');
   await p.waitForSelector('.world.ready', { timeout: 45000 });
   await p.addStyleTag({ content: hide });
-  await p.waitForTimeout(4500);
+  await p.waitForTimeout(8500); // the launch takes about seven seconds
   return p;
 }
-async function at(p, s) {
+async function at(p, s, wait = 2600) {
   await p.evaluate((s) => {
     const i = Math.min(6, Math.floor(s)), r = document.querySelectorAll('.part')[i].getBoundingClientRect();
     window.scrollTo(0, r.top + scrollY + (s - i) * r.height);
   }, s);
-  await p.waitForTimeout(2600);
+  await p.waitForTimeout(wait);
 }
 const bare = '.top, main, .thread { visibility: hidden !important }';
 for (const [tag, w, h] of [['', 1600, 1000], ['-tall', 480, 960]]) {
@@ -33,11 +33,15 @@ for (const [tag, w, h] of [['', 1600, 1000], ['-tall', 480, 960]]) {
   await p.close();
 }
 const k = await open(1600, 1000, bare + '.wash { display: none }');
+// hold the visitor's kite in the corner, so it doesn't fly through the picture
+await k.evaluate(() => Object.assign(window.story, { pointerAt: 1e12, pointer: { x: 0.95, y: 0.95 } }));
 for (const [name, s] of Object.entries(kites)) {
-  await at(k, s);
-  await k.screenshot({ path: `${out}/kite-${name}.png`, clip: { x: 736, y: 110, width: 720, height: 780 } });
+  await at(k, s, 6000); // long enough for the flock to build it
+  await k.screenshot({ path: `${out}/kite-${name}.png`, clip: { x: 676, y: 18, width: 888, height: 962 } });
 }
 await k.close();
 const og = await open(1200, 630, '.links, .glance-btn, .thread, .hint, .actions { display: none !important }');
 await og.screenshot({ path: `${out}/og.png` });
-await b.close();
+// Edge can be slow to let go, and the pictures are already saved
+await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]);
+process.exit(0);
